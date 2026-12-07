@@ -37,6 +37,19 @@ public class EnvironmentsDialog extends JDialog {
     private final KeyValueTable table = new KeyValueTable("Variable", "Value");
     private Object editing;
 
+    private JButton dupButton;
+    private JButton delButton;
+
+    /** Duplicate and Delete act on an environment, so they are off while Globals is selected. */
+    private void updateButtons() {
+        if (dupButton == null) {
+            return;
+        }
+        boolean env = list.getSelectedValue() instanceof Environment;
+        dupButton.setEnabled(env);
+        delButton.setEnabled(env);
+    }
+
     public EnvironmentsDialog(Window owner, EnvironmentStore store) {
         super(owner, "Environments", ModalityType.APPLICATION_MODAL);
         this.store = store;
@@ -46,15 +59,18 @@ public class EnvironmentsDialog extends JDialog {
             if (!e.getValueIsAdjusting()) {
                 commit();
                 show(list.getSelectedValue());
+                updateButtons();
             }
         });
-        JButton add = new JButton("Add");
+        JButton add = new JButton("New environment");
+        add.setToolTipText("Create an empty environment");
         add.addActionListener(e -> {
             commit();
             Environment env = store.create("New environment");
             reloadList(env);
         });
-        JButton dup = new JButton("Duplicate");
+        JButton dup = new JButton("Duplicate environment");
+        dup.setToolTipText("Copy the selected environment and all its variables");
         dup.addActionListener(e -> {
             commit();
             if (list.getSelectedValue() instanceof Environment env) {
@@ -63,19 +79,22 @@ public class EnvironmentsDialog extends JDialog {
                 reloadList(copy);
             }
         });
-        JButton del = new JButton("Delete");
+        JButton del = new JButton("Delete environment");
+        del.setToolTipText("Delete the selected environment and all its variables");
         del.addActionListener(e -> {
             if (list.getSelectedValue() instanceof Environment env && JOptionPane.showConfirmDialog(this,
-                    "Delete environment \"" + env.name + "\"?", "Delete", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
+                    "Delete environment \"" + env.name + "\"?", "Delete environment", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
                 editing = null;
                 store.delete(env);
                 reloadList(GLOBALS);
             }
         });
-        JPanel listButtons = new JPanel(new GridLayout(1, 3, 4, 0));
+        JPanel listButtons = new JPanel(new GridLayout(3, 1, 0, 4));
         listButtons.add(add);
         listButtons.add(dup);
         listButtons.add(del);
+        dupButton = dup;
+        delButton = del;
         JPanel left = new JPanel(new BorderLayout(0, 6));
         left.add(new JScrollPane(list), BorderLayout.CENTER);
         left.add(listButtons, BorderLayout.SOUTH);
@@ -83,8 +102,9 @@ public class EnvironmentsDialog extends JDialog {
         JPanel nameRow = new JPanel(new BorderLayout(6, 0));
         nameRow.add(new JLabel("Name"), BorderLayout.WEST);
         nameRow.add(name, BorderLayout.CENTER);
-        JLabel hint = new JLabel("Use variables as {{name}} in URLs, params, headers, body and auth. "
-                + "Environment overrides collection, which overrides globals.");
+        JLabel hint = new JLabel("<html>Add a variable by typing in the empty last row; remove one with right-click \u2192 Delete row.<br>"
+                + "Use variables as {{name}} in URLs, params, headers, body and auth. "
+                + "Environment overrides collection, which overrides globals.</html>");
         hint.setEnabled(false);
         JPanel right = new JPanel(new BorderLayout(0, 6));
         right.add(nameRow, BorderLayout.NORTH);
@@ -108,6 +128,7 @@ public class EnvironmentsDialog extends JDialog {
         setSize(new Dimension(860, 520));
         setLocationRelativeTo(owner);
         reloadList(store.active().map(Object.class::cast).orElse(GLOBALS));
+        updateButtons();
     }
 
     @Override
