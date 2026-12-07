@@ -7,10 +7,11 @@ for the look and feel and [RSyntaxTextArea](https://bobbylight.github.io/RSyntax
 
 ```sh
 mvn package
-java -jar target/jpostman-0.1.0-SNAPSHOT-all.jar
+java -jar target/jpostman.jar
 ```
 
-Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-Djpostman.home=/path`).
+Requires Java 21 or newer (tested on 21; newer versions such as 25 or 27 also run it). `target/jpostman.jar`
+includes all dependencies; ignore `original-jpostman.jar`, which does not. App data is stored in `~/.jpostman` (override with `-Djpostman.home=/path`).
 
 ## Features
 
