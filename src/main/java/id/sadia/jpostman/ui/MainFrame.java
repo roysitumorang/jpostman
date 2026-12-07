@@ -222,6 +222,11 @@ public class MainFrame extends JFrame {
         file.add(exit);
         bar.add(file);
         bar.add(buildViewMenu(mod));
+        JMenu help = new JMenu("Help");
+        JMenuItem about = new JMenuItem("About");
+        about.addActionListener(e -> new AboutDialog(this, id.sadia.jpostman.BuildInfo.load()).setVisible(true));
+        help.add(about);
+        bar.add(help);
 
         bar.add(Box.createHorizontalGlue());
         JLabel envLabel = new JLabel("Environment ");
