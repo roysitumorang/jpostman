@@ -87,9 +87,13 @@ public class MainFrame extends JFrame {
     /** Saves the current tab to its collection, or asks where to save it. */
     public void saveCurrent() {
         RequestPanel panel = tabs.current();
-        if (panel == null) {
-            return;
+        if (panel != null) {
+            save(panel);
         }
+    }
+
+    /** Saves {@code panel}'s request to its collection, or asks where to save it. */
+    public void save(RequestPanel panel) {
         RequestModel m = panel.getModel();
         if (!ctx.collections().updateRequest(m)) {
             SaveRequestDialog.Result r = SaveRequestDialog.show(this, ctx.collections(), m.name);

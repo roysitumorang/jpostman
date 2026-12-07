@@ -78,8 +78,19 @@ public class RequestPanel extends JPanel {
         JButton codeButton = new JButton("</>");
         codeButton.setToolTipText("Code snippet");
         codeButton.addActionListener(e -> showCode());
-        JPanel actions = new JPanel(new GridLayout(1, 2, 6, 0));
+        JButton saveButton = new JButton("Save");
+        String mod = java.awt.Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx() == java.awt.event.InputEvent.META_DOWN_MASK
+                ? "Cmd" : "Ctrl";
+        saveButton.setToolTipText("Save this request to its collection, or choose where to save it (" + mod + "+S)");
+        saveButton.addActionListener(e -> {
+            MainFrame frame = (MainFrame) SwingUtilities.getAncestorOfClass(MainFrame.class, this);
+            if (frame != null) {
+                frame.save(this);
+            }
+        });
+        JPanel actions = new JPanel(new GridLayout(1, 3, 6, 0));
         actions.add(sendButton);
+        actions.add(saveButton);
         actions.add(codeButton);
         bar.add(actions, BorderLayout.EAST);
 
@@ -311,7 +322,7 @@ public class RequestPanel extends JPanel {
             if (answer != javax.swing.JOptionPane.OK_OPTION || frame == null) {
                 return;
             }
-            frame.saveCurrent();
+            frame.save(this);
             node = ctx.collections().findRequest(model.id);
             if (node.isEmpty()) {
                 return;
