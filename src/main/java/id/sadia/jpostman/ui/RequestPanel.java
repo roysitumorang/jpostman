@@ -175,6 +175,11 @@ public class RequestPanel extends JPanel {
     }
 
     /** Tab title for the current editor state, without committing it. */
+    /** The URL as typed, without committing other editors. */
+    public String currentUrl() {
+        return urlField.getText().trim();
+    }
+
     public String title() {
         String name = model.name;
         boolean named = name != null && !name.isBlank() && !"Untitled request".equals(name);

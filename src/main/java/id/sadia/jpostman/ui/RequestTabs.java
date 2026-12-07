@@ -118,7 +118,9 @@ public class RequestTabs extends JTabbedPane {
     public void refreshTitle(int i) {
         RequestPanel p = panelAt(i);
         setTitleAt(i, (dirty.get(i) ? "● " : "") + p.title());
-        setToolTipTextAt(i, p.getModel().url);
+        // Read the URL field directly: getModel() commits open table edits, and this runs while a
+        // table cell edit is being saved, which made the edit restart itself until the stack overflowed.
+        setToolTipTextAt(i, p.currentUrl());
     }
 
     public void closeTab(int i) {

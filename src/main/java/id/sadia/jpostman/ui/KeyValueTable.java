@@ -31,6 +31,7 @@ public class KeyValueTable extends JPanel {
     private final JTable table;
     private final List<Runnable> listeners = new ArrayList<>();
     private boolean silent;
+    private boolean stopping;
 
     public KeyValueTable(String keyLabel, String valueLabel) {
         this(keyLabel, valueLabel, false);
@@ -50,6 +51,18 @@ public class KeyValueTable extends JPanel {
                     return false;
                 }
                 return super.editCellAt(row, column, e);
+            }
+
+            @Override
+            public void editingStopped(javax.swing.event.ChangeEvent e) {
+                // Also covers edits the table stops itself, e.g. when the user clicks another cell.
+                boolean was = stopping;
+                stopping = true;
+                try {
+                    super.editingStopped(e);
+                } finally {
+                    stopping = was;
+                }
             }
         };
         table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
@@ -126,8 +139,16 @@ public class KeyValueTable extends JPanel {
     }
 
     public void stopEditing() {
-        if (table.isEditing()) {
+        // Saving a cell notifies change listeners while the edit is still open; if one of them
+        // calls back here, stopping the same edit again would recurse without end.
+        if (stopping || !table.isEditing()) {
+            return;
+        }
+        stopping = true;
+        try {
             table.getCellEditor().stopCellEditing();
+        } finally {
+            stopping = false;
         }
     }
 
