@@ -1,6 +1,7 @@
 package id.sadia.jpostman.ui;
 
 import id.sadia.jpostman.AppContext;
+import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.model.TabsState;
 import id.sadia.jpostman.util.JsonFiles;
 
@@ -34,6 +35,7 @@ public class MainFrame extends JFrame {
         setSize(1280, 820);
         setLocationRelativeTo(null);
         setJMenuBar(buildMenuBar());
+        sidebar.addTab("Collections", new CollectionsPanel(ctx.collections(), tabs::open));
         sidebar.addTab("History", new HistoryPanel(ctx.history(), h -> tabs.open(h.request.duplicate())));
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, sidebar, tabs);
         split.setDividerLocation(320);
@@ -58,6 +60,24 @@ public class MainFrame extends JFrame {
         JsonFiles.write(tabsFile(), tabs.saveState());
     }
 
+    /** Saves the current tab to its collection, or asks where to save it. */
+    public void saveCurrent() {
+        RequestPanel panel = tabs.current();
+        if (panel == null) {
+            return;
+        }
+        RequestModel m = panel.getModel();
+        if (!ctx.collections().updateRequest(m)) {
+            SaveRequestDialog.Result r = SaveRequestDialog.show(this, ctx.collections(), m.name);
+            if (r == null) {
+                return;
+            }
+            m.name = r.name();
+            ctx.collections().addRequest(r.target(), m);
+        }
+        tabs.markDirty(panel, false);
+    }
+
     protected JMenuBar buildMenuBar() {
         int mod = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
         JMenuBar bar = new JMenuBar();
@@ -68,10 +88,14 @@ public class MainFrame extends JFrame {
         JMenuItem closeTab = new JMenuItem("Close tab");
         closeTab.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, mod));
         closeTab.addActionListener(e -> tabs.closeCurrent());
+        JMenuItem save = new JMenuItem("Save request");
+        save.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, mod));
+        save.addActionListener(e -> saveCurrent());
         JMenuItem exit = new JMenuItem("Exit");
         exit.addActionListener(e -> dispose());
         file.add(newTab);
         file.add(closeTab);
+        file.add(save);
         file.addSeparator();
         file.add(exit);
         bar.add(file);

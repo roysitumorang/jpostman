@@ -10,6 +10,7 @@ public class RequestModel {
     public String name = "Untitled request";
     public HttpMethod method = HttpMethod.GET;
     public String url = "";
+    public String description = "";
     public List<KeyValue> params = new ArrayList<>();
     public List<KeyValue> headers = new ArrayList<>();
     public BodyModel body = new BodyModel();
@@ -21,6 +22,7 @@ public class RequestModel {
         r.name = name;
         r.method = method;
         r.url = url;
+        r.description = description;
         r.params = KeyValue.copyAll(params);
         r.headers = KeyValue.copyAll(headers);
         r.body = body.copy();

@@ -26,3 +26,5 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
   rename/duplicate/close others from the tab menu. Open tabs are restored on the next start.
 - History: every sent request is listed in the sidebar by day (up to 500, filterable). Double-click
   to reopen one in a new tab.
+- Collections: organize saved requests in collections and nested folders (drag and drop to move),
+  with descriptions. `Ctrl+S` saves the current tab to its collection or asks where to put it.
