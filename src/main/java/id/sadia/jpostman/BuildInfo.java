@@ -18,14 +18,19 @@ public final class BuildInfo {
     /** Reads the properties from the classpath; values are "unknown" when the file is missing. */
     public static BuildInfo load() {
         Properties p = new Properties();
-        try (InputStream in = BuildInfo.class.getResourceAsStream("/jpostman-build.properties")) {
+        read(p, "/jpostman-build.properties");
+        read(p, "/jpostman-build-time.properties");
+        return new BuildInfo(p);
+    }
+
+    private static void read(Properties into, String resource) {
+        try (InputStream in = BuildInfo.class.getResourceAsStream(resource)) {
             if (in != null) {
-                p.load(in);
+                into.load(in);
             }
         } catch (Exception ignored) {
-            // keep defaults
+            // keep what was read so far
         }
-        return new BuildInfo(p);
     }
 
     static BuildInfo of(Properties props) {
@@ -56,7 +61,7 @@ public final class BuildInfo {
 
     /** Build time in the local time zone, e.g. "2026-12-07 16:40 WIB"; the raw value if it can't be parsed. */
     public String buildTime() {
-        String raw = get("git.build.time");
+        String raw = get("build.time");
         try {
             return java.time.OffsetDateTime.parse(raw)
                     .atZoneSameInstant(java.time.ZoneId.systemDefault())
