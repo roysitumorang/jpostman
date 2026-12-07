@@ -1,35 +1,71 @@
 package id.sadia.jpostman.ui;
 
 import id.sadia.jpostman.AppContext;
-import id.sadia.jpostman.model.RequestModel;
+import id.sadia.jpostman.model.TabsState;
+import id.sadia.jpostman.util.JsonFiles;
 
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.KeyStroke;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.Toolkit;
+import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.nio.file.Path;
 
 /** The main application window. */
 public class MainFrame extends JFrame {
     protected final AppContext ctx;
+    protected final RequestTabs tabs;
 
     public MainFrame(AppContext ctx) {
         super("jpostman");
         this.ctx = ctx;
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        this.tabs = new RequestTabs(ctx);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setMinimumSize(new Dimension(900, 600));
         setSize(1280, 820);
         setLocationRelativeTo(null);
         setJMenuBar(buildMenuBar());
-        getContentPane().add(new RequestPanel(ctx, new RequestModel()), BorderLayout.CENTER);
+        getContentPane().add(tabs, BorderLayout.CENTER);
+        tabs.restoreState(JsonFiles.read(tabsFile(), TabsState.class, new TabsState()));
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                onExit();
+                System.exit(0);
+            }
+        });
     }
 
-    private JMenuBar buildMenuBar() {
+    private Path tabsFile() {
+        return ctx.dataDir().resolve("tabs.json");
+    }
+
+    /** Persists state; called once when the window closes. */
+    protected void onExit() {
+        JsonFiles.write(tabsFile(), tabs.saveState());
+    }
+
+    protected JMenuBar buildMenuBar() {
+        int mod = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
         JMenuBar bar = new JMenuBar();
         JMenu file = new JMenu("File");
+        JMenuItem newTab = new JMenuItem("New tab");
+        newTab.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, mod));
+        newTab.addActionListener(e -> tabs.newTab());
+        JMenuItem closeTab = new JMenuItem("Close tab");
+        closeTab.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, mod));
+        closeTab.addActionListener(e -> tabs.closeCurrent());
         JMenuItem exit = new JMenuItem("Exit");
         exit.addActionListener(e -> dispose());
+        file.add(newTab);
+        file.add(closeTab);
+        file.addSeparator();
         file.add(exit);
         bar.add(file);
         return bar;
