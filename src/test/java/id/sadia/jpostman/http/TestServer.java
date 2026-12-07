@@ -17,11 +17,32 @@ final class TestServer implements AutoCloseable {
     TestServer() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", this::echo);
+        server.createContext("/slow", this::slow);
+        server.setExecutor(java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor());
         server.start();
     }
 
     String url(String path) {
         return "http://127.0.0.1:" + server.getAddress().getPort() + path;
+    }
+
+    /** Answers after {@code ?ms=} milliseconds (default 5000). */
+    private void slow(HttpExchange ex) throws IOException {
+        String q = ex.getRequestURI().getQuery();
+        long ms = q != null && q.startsWith("ms=") ? Long.parseLong(q.substring(3)) : 5000;
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        byte[] out = "done".getBytes(StandardCharsets.UTF_8);
+        try {
+            ex.sendResponseHeaders(200, out.length);
+            ex.getResponseBody().write(out);
+        } catch (IOException e) {
+            // the client went away (cancelled)
+        }
+        ex.close();
     }
 
     private void echo(HttpExchange ex) throws IOException {

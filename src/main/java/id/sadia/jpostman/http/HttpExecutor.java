@@ -19,9 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.Executors;
 
 /** Sends {@link RequestModel}s with {@link java.net.http.HttpClient}. */
 public class HttpExecutor {
@@ -37,83 +35,80 @@ public class HttpExecutor {
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .connectTimeout(Duration.ofSeconds(30))
                 .cookieHandler(cookies)
+                // The client's own async work (connections, body handling) also runs on virtual threads.
+                .executor(Executors.newVirtualThreadPerTaskExecutor())
                 .build();
     }
 
-    /** A request in flight; cancel it with {@link #cancel()}. */
     /** Cookie jar shared by all requests in this session. */
     public CookieManager cookieManager() {
         return cookies;
     }
 
+    public static final String CANCELLED = "Request cancelled";
+
     /** A request in flight; cancel it with {@link #cancel()}. */
     public static final class Call {
-        private final AtomicReference<CompletableFuture<?>> current = new AtomicReference<>();
         private final CompletableFuture<ResponseModel> result = new CompletableFuture<>();
+        private volatile Thread thread;
 
         public CompletableFuture<ResponseModel> result() {
             return result;
         }
 
+        /** Interrupts the request's thread, which aborts the HTTP exchange, and reports it as cancelled. */
         public void cancel() {
-            CompletableFuture<?> f = current.get();
-            if (f != null) {
-                f.cancel(true);
-            }
             ResponseModel r = new ResponseModel();
             r.error = CANCELLED;
             result.complete(r);
+            Thread t = thread;
+            if (t != null) {
+                t.interrupt();
+            }
         }
     }
 
-    public static final String CANCELLED = "Request cancelled";
-
+    /**
+     * Sends the request on its own virtual thread. The exchange is plain blocking code (including the
+     * Digest retry); blocking parks only the virtual thread, so many requests cost no platform threads.
+     */
     public Call send(RequestModel req) {
         Call call = new Call();
-        long start = System.nanoTime();
-        attempt(req, null, call, start);
+        call.thread = Thread.ofVirtual().name("jpostman-request").start(() -> call.result.complete(execute(req)));
         return call;
     }
 
-    private void attempt(RequestModel req, String authorization, Call call, long start) {
+    private ResponseModel execute(RequestModel req) {
+        long start = System.nanoTime();
+        ResponseModel r = new ResponseModel();
         HttpRequest httpRequest;
         try {
-            httpRequest = build(req, authorization);
+            httpRequest = build(req, null);
         } catch (Exception e) {
-            ResponseModel r = new ResponseModel();
             r.error = "Could not build request: " + e.getMessage();
-            call.result.complete(r);
-            return;
+            return r;
         }
-        CompletableFuture<HttpResponse<byte[]>> raw = client.sendAsync(httpRequest, HttpResponse.BodyHandlers.ofByteArray());
-        call.current.set(raw);
-        raw.whenComplete((resp, ex) -> {
-            if (call.result.isDone()) {
-                return;
-            }
-            if (ex == null && authorization == null && needsDigest(req, resp)) {
+        try {
+            HttpResponse<byte[]> resp = client.send(httpRequest, HttpResponse.BodyHandlers.ofByteArray());
+            if (needsDigest(req, resp)) {
                 Map<String, String> challenge = DigestAuth.parseChallenge(
                         resp.headers().allValues("www-authenticate").stream()
                                 .filter(v -> v.toLowerCase().startsWith("digest")).findFirst().orElse(null));
                 String header = DigestAuth.authorization(challenge, req.method.name(), httpRequest.uri(),
                         req.auth.username, req.auth.password);
-                attempt(req, header, call, start);
-                return;
+                resp = client.send(build(req, header), HttpResponse.BodyHandlers.ofByteArray());
             }
-            ResponseModel r = new ResponseModel();
-            r.timeMillis = (System.nanoTime() - start) / 1_000_000;
-            if (ex != null) {
-                Throwable cause = ex instanceof CompletionException && ex.getCause() != null ? ex.getCause() : ex;
-                r.error = cause instanceof CancellationException ? CANCELLED
-                        : cause.getClass().getSimpleName() + (cause.getMessage() == null ? "" : ": " + cause.getMessage());
-            } else {
-                r.status = resp.statusCode();
-                r.statusText = HttpStatus.reason(r.status);
-                r.headers = copyHeaders(resp.headers().map());
-                r.body = resp.body() == null ? new byte[0] : resp.body();
-            }
-            call.result.complete(r);
-        });
+            r.status = resp.statusCode();
+            r.statusText = HttpStatus.reason(r.status);
+            r.headers = copyHeaders(resp.headers().map());
+            r.body = resp.body() == null ? new byte[0] : resp.body();
+        } catch (InterruptedException e) {
+            r.error = CANCELLED;
+        } catch (Exception e) {
+            r.error = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
+        }
+        r.timeMillis = (System.nanoTime() - start) / 1_000_000;
+        return r;
     }
 
     private static boolean needsDigest(RequestModel req, HttpResponse<?> resp) {
