@@ -1,5 +1,8 @@
 package id.sadia.jpostman.ui;
 
+import id.sadia.jpostman.io.Importer;
+import id.sadia.jpostman.io.OpenApiExporter;
+import id.sadia.jpostman.io.PostmanCollectionIO;
 import id.sadia.jpostman.model.CollectionNode;
 import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.store.CollectionStore;
@@ -8,6 +11,7 @@ import javax.swing.BorderFactory;
 import javax.swing.DropMode;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JFileChooser;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -31,6 +35,7 @@ import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.File;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.Locale;
@@ -191,6 +196,9 @@ public class CollectionsPanel extends JPanel {
         menu.add(item("Edit description…", () -> editDescription(n)));
         if (n.kind == CollectionNode.Kind.COLLECTION) {
             menu.add(item("Edit variables…", () -> editVariables(n)));
+            menu.addSeparator();
+            menu.add(item("Export as Postman collection…", () -> export(n, false)));
+            menu.add(item("Export as OpenAPI…", () -> export(n, true)));
         }
         menu.add(item("Duplicate", () -> store.duplicate(n)));
         menu.addSeparator();
@@ -217,6 +225,24 @@ public class CollectionsPanel extends JPanel {
         if (JOptionPane.showConfirmDialog(this, sp, "Description (Markdown) of " + n.name,
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
             store.setDescription(n, area.getText());
+        }
+    }
+
+    private void export(CollectionNode n, boolean openApi) {
+        String base = n.name.replaceAll("[^A-Za-z0-9._-]+", "_");
+        JFileChooser chooser = new JFileChooser();
+        chooser.setSelectedFile(new File(openApi ? base + ".openapi.yaml" : base + ".postman_collection.json"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        try {
+            if (openApi) {
+                Importer.writeJsonOrYaml(chooser.getSelectedFile().toPath(), OpenApiExporter.write(n));
+            } else {
+                Importer.writeJson(chooser.getSelectedFile().toPath(), PostmanCollectionIO.write(n));
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Export failed: " + ex.getMessage(), "Export", JOptionPane.ERROR_MESSAGE);
         }
     }
 

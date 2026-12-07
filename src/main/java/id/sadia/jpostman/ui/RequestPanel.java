@@ -2,6 +2,7 @@ package id.sadia.jpostman.ui;
 
 import id.sadia.jpostman.AppContext;
 import id.sadia.jpostman.http.HttpExecutor;
+import id.sadia.jpostman.io.CurlParser;
 import id.sadia.jpostman.model.HttpMethod;
 import id.sadia.jpostman.model.KeyValue;
 import id.sadia.jpostman.model.RequestModel;
@@ -123,9 +124,14 @@ public class RequestPanel extends JPanel {
         });
     }
 
-    /** URL changed: rebuild the params table, keeping disabled rows. */
+    /** URL changed: rebuild the params table, keeping disabled rows. A pasted cURL command is imported. */
     private void urlEdited() {
         if (syncing) {
+            return;
+        }
+        if (CurlParser.looksLikeCurl(urlField.getText())) {
+            String command = urlField.getText();
+            SwingUtilities.invokeLater(() -> importCurl(command));
             return;
         }
         syncing = true;
@@ -171,6 +177,24 @@ public class RequestPanel extends JPanel {
 
     public void focusUrl() {
         urlField.requestFocusInWindow();
+    }
+
+    private void importCurl(String command) {
+        try {
+            RequestModel parsed = CurlParser.parse(command);
+            parsed.id = model.id;
+            parsed.name = model.name;
+            parsed.description = model.description;
+            load(parsed);
+            fireChanged();
+        } catch (IllegalArgumentException e) {
+            // Not a complete command yet; leave the text as typed.
+        }
+    }
+
+    /** The current request with variables resolved, as it would be sent. */
+    public RequestModel resolvedRequest() {
+        return prepare(getModel().copy());
     }
 
     public void onChange(Runnable r) {

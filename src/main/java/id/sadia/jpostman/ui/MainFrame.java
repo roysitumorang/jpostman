@@ -1,6 +1,9 @@
 package id.sadia.jpostman.ui;
 
 import id.sadia.jpostman.AppContext;
+import id.sadia.jpostman.io.CurlParser;
+import id.sadia.jpostman.io.Importer;
+import id.sadia.jpostman.io.PostmanEnvironmentIO;
 import id.sadia.jpostman.model.Environment;
 import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.model.TabsState;
@@ -9,6 +12,7 @@ import id.sadia.jpostman.util.JsonFiles;
 import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
@@ -16,6 +20,9 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
+import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -23,7 +30,9 @@ import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.File;
 import java.nio.file.Path;
+import java.util.List;
 
 /** The main application window. */
 public class MainFrame extends JFrame {
@@ -85,6 +94,57 @@ public class MainFrame extends JFrame {
         tabs.markDirty(panel, false);
     }
 
+    private void importFile() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Import Postman collection, Postman environment or OpenAPI file");
+        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        try {
+            String summary = Importer.importFile(chooser.getSelectedFile().toPath(), ctx);
+            sidebar.setSelectedIndex(0);
+            JOptionPane.showMessageDialog(this, summary, "Import", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Import failed: " + ex.getMessage(), "Import", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void importCurl() {
+        JTextArea area = new JTextArea(12, 70);
+        area.setLineWrap(true);
+        if (JOptionPane.showConfirmDialog(this, new JScrollPane(area), "Paste a cURL command",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
+            return;
+        }
+        try {
+            tabs.open(CurlParser.parse(area.getText()));
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, "Could not parse: " + ex.getMessage(), "Import cURL", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void exportEnvironment() {
+        List<Environment> envs = ctx.environments().environments();
+        if (envs.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "There are no environments to export.");
+            return;
+        }
+        Environment env = (Environment) JOptionPane.showInputDialog(this, "Environment", "Export environment",
+                JOptionPane.PLAIN_MESSAGE, null, envs.toArray(), ctx.environments().active().orElse(envs.get(0)));
+        if (env == null) {
+            return;
+        }
+        JFileChooser chooser = new JFileChooser();
+        chooser.setSelectedFile(new File(env.name.replaceAll("[^A-Za-z0-9._-]+", "_") + ".postman_environment.json"));
+        if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            try {
+                Importer.writeJson(chooser.getSelectedFile().toPath(), PostmanEnvironmentIO.write(env));
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Export failed: " + ex.getMessage(), "Export", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
     private void reloadEnvironments() {
         envReloading = true;
         try {
@@ -110,11 +170,22 @@ public class MainFrame extends JFrame {
         JMenuItem save = new JMenuItem("Save request");
         save.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, mod));
         save.addActionListener(e -> saveCurrent());
+        JMenuItem importFile = new JMenuItem("Import…");
+        importFile.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, mod));
+        importFile.addActionListener(e -> importFile());
+        JMenuItem importCurl = new JMenuItem("Import cURL…");
+        importCurl.addActionListener(e -> importCurl());
+        JMenuItem exportEnv = new JMenuItem("Export environment…");
+        exportEnv.addActionListener(e -> exportEnvironment());
         JMenuItem exit = new JMenuItem("Exit");
         exit.addActionListener(e -> dispose());
         file.add(newTab);
         file.add(closeTab);
         file.add(save);
+        file.addSeparator();
+        file.add(importFile);
+        file.add(importCurl);
+        file.add(exportEnv);
         file.addSeparator();
         file.add(exit);
         bar.add(file);

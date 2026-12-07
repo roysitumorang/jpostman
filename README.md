@@ -31,3 +31,7 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
 - Environments and globals: `{{name}}` variables in URL, params, headers and body. Scopes are
   globals < collection variables < active environment. Dynamic variables: `{{$guid}}`,
   `{{$timestamp}}`, `{{$isoTimestamp}}`, `{{$randomInt}}`. Hover the URL to see it resolved.
+- Import/export: File → Import… detects Postman collections (v2.0/v2.1), Postman environments and
+  OpenAPI 3 / Swagger 2 (JSON or YAML). Export a collection as Postman or OpenAPI (YAML or JSON)
+  from its context menu, and environments from File → Export environment…. Import cURL from the
+  File menu or just paste a `curl …` command into the URL bar; "Copy as cURL" is on the tab menu.
