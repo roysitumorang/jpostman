@@ -19,3 +19,6 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
 - Body types: raw (JSON, XML, text, HTML, JavaScript with highlighting and Beautify), multipart
   form-data (text and file fields), `x-www-form-urlencoded` and binary file. A matching
   `Content-Type` is added unless you set one yourself.
+- Response viewer: colored status, time and size; body as Pretty (JSON/XML formatted), Raw or
+  Preview (HTML and images); headers and cookies tables; copy or save the body. Cookies are kept
+  for the session and sent on later requests.

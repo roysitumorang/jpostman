@@ -6,6 +6,8 @@ import id.sadia.jpostman.model.ResponseModel;
 import id.sadia.jpostman.util.UrlUtil;
 
 import java.io.IOException;
+import java.net.CookieManager;
+import java.net.CookiePolicy;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -25,16 +27,23 @@ public class HttpExecutor {
     /** Headers the JDK client manages itself and rejects when set by hand. */
     private static final Set<String> SKIPPED_HEADERS = Set.of("content-length", "connection", "upgrade", "expect");
 
+    private final CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
     private final HttpClient client;
 
     public HttpExecutor() {
         this.client = HttpClient.newBuilder()
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .connectTimeout(Duration.ofSeconds(30))
+                .cookieHandler(cookies)
                 .build();
     }
 
     /** A request in flight; cancel it with {@link #cancel()}. */
+    /** Cookie jar shared by all requests in this session. */
+    public CookieManager cookieManager() {
+        return cookies;
+    }
+
     public record Call(CompletableFuture<?> raw, CompletableFuture<ResponseModel> result) {
         public void cancel() {
             raw.cancel(true);
