@@ -8,6 +8,7 @@ import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.store.CollectionStore;
 import id.sadia.jpostman.store.EnvironmentStore;
 import id.sadia.jpostman.store.HistoryStore;
+import id.sadia.jpostman.store.SettingsStore;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +22,7 @@ public class AppContext {
     private final HistoryStore history;
     private final CollectionStore collections;
     private final EnvironmentStore environments;
+    private final SettingsStore settings;
 
     public AppContext() {
         this(defaultDataDir());
@@ -36,6 +38,7 @@ public class AppContext {
         this.history = new HistoryStore(dataDir.resolve("history.json"));
         this.collections = new CollectionStore(dataDir.resolve("collections.json"));
         this.environments = new EnvironmentStore(dataDir.resolve("environments.json"));
+        this.settings = new SettingsStore(dataDir.resolve("settings.json"));
     }
 
     private static Path defaultDataDir() {
@@ -61,6 +64,10 @@ public class AppContext {
 
     public EnvironmentStore environments() {
         return environments;
+    }
+
+    public SettingsStore settings() {
+        return settings;
     }
 
     /**
