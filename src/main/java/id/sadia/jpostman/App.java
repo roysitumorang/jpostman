@@ -12,10 +12,14 @@ public final class App {
     private App() {
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         // Let users override the Host header like other API clients do.
         System.setProperty("jdk.httpclient.allowRestrictedHeaders", "host");
         System.setProperty("flatlaf.uiScale.allowScaleDown", "true");
+        if (AotTraining.requested()) {
+            AotTraining.run();
+            return;
+        }
         SwingUtilities.invokeLater(() -> {
             AppContext ctx = new AppContext();
             Settings s = ctx.settings().get();
