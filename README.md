@@ -10,6 +10,21 @@ mvn package
 java -jar target/jpostman-0.1.0-SNAPSHOT-all.jar
 ```
 
+### Faster startup
+
+`./jpostman.sh` (macOS/Linux) or `jpostman.cmd` (Windows) starts the app with the JDK's
+[AOT cache](https://openjdk.org/jeps/514), which makes the window open about twice as fast
+(about 1.6 s down to 0.8 s in testing). The first start after each `mvn package` runs a short
+training run: a window opens and closes by itself and writes `target/jpostman.aot` (about 50 MB).
+Later starts reuse it. To do it by hand:
+
+```sh
+java -XX:AOTCacheOutput=target/jpostman.aot -Djpostman.aotTraining=true -jar target/jpostman-0.1.0-SNAPSHOT-all.jar
+java -XX:AOTCache=target/jpostman.aot -jar target/jpostman-0.1.0-SNAPSHOT-all.jar
+```
+
+The cache only works with the same JDK and the same jar, so rebuild it after updating either.
+
 Requires JDK 25 or newer. App data is stored in `~/.jpostman` (override with `-Djpostman.home=/path`).
 
 ## Features
