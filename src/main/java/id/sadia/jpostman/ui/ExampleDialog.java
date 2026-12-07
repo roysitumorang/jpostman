@@ -15,13 +15,19 @@ import java.awt.FlowLayout;
 import java.awt.Window;
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /** Read-only window showing a saved response example, with a button to open its request in a tab. */
 public class ExampleDialog extends JDialog {
 
     public ExampleDialog(Window owner, String requestName, ResponseExample example, Consumer<RequestModel> opener) {
-        super(owner, "Example: " + example.name + " (" + requestName + ")", ModalityType.MODELESS);
+        Objects.requireNonNull(example, "example");
+        String exampleName = example.name == null || example.name.isBlank() ? "Untitled example" : example.name;
+        String title = requestName == null || requestName.isBlank()
+                ? "Example: " + exampleName
+                : "Example: " + exampleName + " (" + requestName + ")";
+        super(owner, title, ModalityType.MODELESS);
 
         RequestModel rq = example.request;
         String line = rq == null ? "" : MethodStyle.badge(rq.method) + "&nbsp; " + escape(rq.url);

@@ -45,6 +45,7 @@ import java.nio.file.Files;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -64,9 +65,9 @@ public class CollectionsPanel extends JPanel {
     }
 
     public CollectionsPanel(CollectionStore store, Consumer<RequestModel> opener) {
+        this.store = Objects.requireNonNull(store, "store");
+        this.opener = Objects.requireNonNull(opener, "opener");
         super(new BorderLayout());
-        this.store = store;
-        this.opener = opener;
 
         filter.putClientProperty("JTextField.placeholderText", "Filter collections");
         filter.putClientProperty("JTextField.showClearButton", true);

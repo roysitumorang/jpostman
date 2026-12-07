@@ -19,6 +19,7 @@ import java.awt.FlowLayout;
 import java.awt.Toolkit;
 import java.awt.Window;
 import java.awt.datatransfer.StringSelection;
+import java.util.Objects;
 
 /** Shows the current request as code in several languages. */
 public class CodeSnippetDialog extends JDialog {
@@ -30,8 +31,8 @@ public class CodeSnippetDialog extends JDialog {
     private final CodeEditor editor = new CodeEditor(CodeEditor.PLAIN, false);
 
     public CodeSnippetDialog(Window owner, RequestModel resolvedRequest) {
+        this.request = Objects.requireNonNull(resolvedRequest, "resolvedRequest");
         super(owner, "Code snippet", ModalityType.MODELESS);
-        this.request = resolvedRequest;
         language.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean sel, boolean focus) {
