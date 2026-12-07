@@ -31,12 +31,12 @@ public class RequestTabs extends JTabbedPane {
         setTabLayoutPolicy(SCROLL_TAB_LAYOUT);
         putClientProperty("JTabbedPane.tabClosable", true);
         putClientProperty("JTabbedPane.tabCloseToolTipText", "Close");
-        putClientProperty("JTabbedPane.tabCloseCallback", (BiConsumer<JTabbedPane, Integer>) (t, i) -> closeTab(i));
+        putClientProperty("JTabbedPane.tabCloseCallback", (BiConsumer<JTabbedPane, Integer>) (_, i) -> closeTab(i));
         putClientProperty("JTabbedPane.tabWidthMode", "preferred");
         JButton add = new JButton("+");
         add.setToolTipText("New tab");
         add.putClientProperty("JButton.buttonType", "toolBarButton");
-        add.addActionListener(e -> newTab());
+        add.addActionListener(_ -> newTab());
         JPanel trailing = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
         trailing.setOpaque(false);
         trailing.add(add);
@@ -177,7 +177,7 @@ public class RequestTabs extends JTabbedPane {
 
     private static JMenuItem item(String text, Runnable action) {
         JMenuItem it = new JMenuItem(text);
-        it.addActionListener(e -> action.run());
+        it.addActionListener(_ -> action.run());
         return it;
     }
 

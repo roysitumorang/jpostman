@@ -59,7 +59,7 @@ public class AuthEditor extends JPanel {
         content.add(form(new String[]{"Key", "Value", "Add to"}, new JComponent[]{keyName, keyValue, keyIn}, null),
                 AuthType.API_KEY.name());
 
-        typeBox.addActionListener(e -> {
+        typeBox.addActionListener(_ -> {
             showCard();
             fire();
         });
@@ -81,7 +81,7 @@ public class AuthEditor extends JPanel {
                 }
             });
         }
-        keyIn.addActionListener(e -> fire());
+        keyIn.addActionListener(_ -> fire());
 
         add(top, BorderLayout.NORTH);
         add(content, BorderLayout.CENTER);

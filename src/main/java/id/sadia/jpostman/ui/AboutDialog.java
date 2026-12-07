@@ -53,10 +53,10 @@ public class AboutDialog extends JDialog {
 
         JButton copy = new JButton("Copy details");
         copy.setToolTipText("Copy the version, commit and build time, e.g. for a bug report");
-        copy.addActionListener(e -> Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(
+        copy.addActionListener(_ -> Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(
                 BuildInfo.NAME + " " + info.version() + "\nCommit: " + commit + "\nBuilt: " + info.buildTime()), null));
         JButton close = new JButton("Close");
-        close.addActionListener(e -> dispose());
+        close.addActionListener(_ -> dispose());
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         buttons.add(copy);
         buttons.add(close);
@@ -74,7 +74,7 @@ public class AboutDialog extends JDialog {
                 close.requestFocusInWindow();
             }
         });
-        getRootPane().registerKeyboardAction(e -> dispose(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
+        getRootPane().registerKeyboardAction(_ -> dispose(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
         pack();
         setResizable(false);
@@ -115,7 +115,7 @@ public class AboutDialog extends JDialog {
             public void mouseClicked(MouseEvent e) {
                 try {
                     Desktop.getDesktop().browse(URI.create(url));
-                } catch (Exception ex) {
+                } catch (Exception _) {
                     // No browser available: copy the link instead so the user can paste it.
                     Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(url), null);
                     l.setToolTipText("Link copied to the clipboard");

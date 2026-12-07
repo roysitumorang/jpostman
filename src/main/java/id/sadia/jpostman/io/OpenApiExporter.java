@@ -159,7 +159,7 @@ public final class OpenApiExporter {
                         JsonNode ex = Json.MAPPER.readTree(r.body.raw);
                         media.set("schema", schemaOf(ex));
                         media.set("example", ex);
-                    } catch (Exception e) {
+                    } catch (Exception _) {
                         media.put("example", r.body.raw);
                     }
                 } else {

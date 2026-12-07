@@ -42,7 +42,7 @@ public class ResponseModel {
             String cs = ct.substring(i + 8).split("[;\\s]")[0].replace("\"", "");
             try {
                 return Charset.forName(cs);
-            } catch (Exception ignored) {
+            } catch (Exception _) {
                 // fall through to UTF-8
             }
         }

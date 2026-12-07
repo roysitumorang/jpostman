@@ -118,7 +118,7 @@ public final class UrlUtil {
     public static String decode(String s) {
         try {
             return URLDecoder.decode(s == null ? "" : s, StandardCharsets.UTF_8);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException _) {
             return s;
         }
     }

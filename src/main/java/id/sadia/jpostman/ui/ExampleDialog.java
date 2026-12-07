@@ -42,9 +42,9 @@ public class ExampleDialog extends JDialog {
         JButton openRequest = new JButton("Open request");
         openRequest.setToolTipText("Open the request this example was saved from in a new tab");
         openRequest.setEnabled(rq != null);
-        openRequest.addActionListener(e -> opener.accept(rq.duplicate()));
+        openRequest.addActionListener(_ -> opener.accept(rq.duplicate()));
         JButton close = new JButton("Close");
-        close.addActionListener(e -> dispose());
+        close.addActionListener(_ -> dispose());
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         bottom.add(openRequest);
         bottom.add(close);

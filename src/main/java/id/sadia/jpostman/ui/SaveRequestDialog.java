@@ -56,7 +56,7 @@ public final class SaveRequestDialog {
 
         Result[] result = new Result[1];
         JButton newCollection = new JButton("New collection…");
-        newCollection.addActionListener(e -> {
+        newCollection.addActionListener(_ -> {
             String n = JOptionPane.showInputDialog(d, "Collection name", "New collection");
             if (n != null && !n.isBlank()) {
                 CollectionNode c = store.createCollection(n.trim());
@@ -66,7 +66,7 @@ public final class SaveRequestDialog {
         });
         JButton save = new JButton("Save");
         save.putClientProperty("JButton.buttonType", "default");
-        save.addActionListener(e -> {
+        save.addActionListener(_ -> {
             TreePath p = tree.getSelectionPath();
             if (p == null || name.getText().isBlank()) {
                 JOptionPane.showMessageDialog(d, "Enter a name and pick a collection or folder.");
@@ -77,7 +77,7 @@ public final class SaveRequestDialog {
             d.dispose();
         });
         JButton cancel = new JButton("Cancel");
-        cancel.addActionListener(e -> d.dispose());
+        cancel.addActionListener(_ -> d.dispose());
 
         JPanel top = new JPanel(new BorderLayout(0, 4));
         top.add(new JLabel("Request name"), BorderLayout.NORTH);

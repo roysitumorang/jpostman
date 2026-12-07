@@ -94,7 +94,7 @@ public class KeyValueTable extends JPanel {
                 }
             }
         });
-        model.addTableModelListener(e -> {
+        model.addTableModelListener(_ -> {
             if (!silent) {
                 listeners.forEach(Runnable::run);
             }

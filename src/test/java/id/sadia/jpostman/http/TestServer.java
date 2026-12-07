@@ -32,14 +32,14 @@ final class TestServer implements AutoCloseable {
         long ms = q != null && q.startsWith("ms=") ? Long.parseLong(q.substring(3)) : 5000;
         try {
             Thread.sleep(ms);
-        } catch (InterruptedException e) {
+        } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
         }
         byte[] out = "done".getBytes(StandardCharsets.UTF_8);
         try {
             ex.sendResponseHeaders(200, out.length);
             ex.getResponseBody().write(out);
-        } catch (IOException e) {
+        } catch (IOException _) {
             // the client went away (cancelled)
         }
         ex.close();

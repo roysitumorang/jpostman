@@ -67,9 +67,9 @@ public class RequestPanel extends JPanel {
         urlField.putClientProperty("JTextField.placeholderText", "Enter a URL, e.g. https://httpbin.org/get");
         urlField.setToolTipText("");
         sendButton.putClientProperty("JButton.buttonType", "default");
-        sendButton.addActionListener(e -> sendOrCancel());
+        sendButton.addActionListener(_ -> sendOrCancel());
         responseView.setSaveExampleAction(this::saveResponseAsExample);
-        urlField.addActionListener(e -> sendOrCancel());
+        urlField.addActionListener(_ -> sendOrCancel());
 
         JPanel bar = new JPanel(new BorderLayout(6, 0));
         bar.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
@@ -77,10 +77,10 @@ public class RequestPanel extends JPanel {
         bar.add(urlField, BorderLayout.CENTER);
         JButton codeButton = new JButton("</>");
         codeButton.setToolTipText("Code snippet");
-        codeButton.addActionListener(e -> showCode());
+        codeButton.addActionListener(_ -> showCode());
         JButton saveButton = new JButton("Save");
         saveButton.setToolTipText("Save this request to its collection, or choose where to save it");
-        saveButton.addActionListener(e -> {
+        saveButton.addActionListener(_ -> {
             MainFrame frame = (MainFrame) SwingUtilities.getAncestorOfClass(MainFrame.class, this);
             if (frame != null) {
                 frame.save(this);
@@ -132,7 +132,7 @@ public class RequestPanel extends JPanel {
         headersTable.onChange(this::fireChanged);
         bodyEditor.onChange(this::fireChanged);
         authEditor.onChange(this::fireChanged);
-        methodBox.addActionListener(e -> fireChanged());
+        methodBox.addActionListener(_ -> fireChanged());
     }
 
     private void registerShortcuts() {
@@ -215,7 +215,7 @@ public class RequestPanel extends JPanel {
             parsed.description = model.description;
             load(parsed);
             fireChanged();
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException _) {
             // Not a complete command yet; leave the text as typed.
         }
     }

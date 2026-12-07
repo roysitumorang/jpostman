@@ -21,7 +21,7 @@ public final class Json {
         try {
             JsonNode node = MAPPER.readTree(text);
             return node == null ? text : MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(node);
-        } catch (Exception e) {
+        } catch (Exception _) {
             return text;
         }
     }
@@ -37,7 +37,7 @@ public final class Json {
         try {
             MAPPER.readTree(t);
             return true;
-        } catch (Exception e) {
+        } catch (Exception _) {
             return false;
         }
     }

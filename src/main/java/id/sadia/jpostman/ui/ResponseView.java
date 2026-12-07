@@ -96,21 +96,21 @@ public class ResponseView extends JPanel {
         for (JToggleButton b : List.of(prettyBtn, rawBtn, previewBtn)) {
             mode.add(b);
             modeBar.add(b);
-            b.addActionListener(e -> showBodyMode());
+            b.addActionListener(_ -> showBodyMode());
         }
         wrapBtn.setToolTipText("Wrap long lines to fit the width");
-        wrapBtn.addActionListener(e -> applyWrap());
+        wrapBtn.addActionListener(_ -> applyWrap());
         modeBar.add(Box.createHorizontalStrut(8));
         modeBar.add(wrapBtn);
         modeBar.add(Box.createHorizontalGlue());
         JButton copy = new JButton("Copy");
-        copy.addActionListener(e -> copyBody());
+        copy.addActionListener(_ -> copyBody());
         JButton save = new JButton("Save to file…");
         save.setToolTipText("Save the response body to a file");
-        save.addActionListener(e -> saveBody());
+        save.addActionListener(_ -> saveBody());
         saveExample.setToolTipText("Save this response as an example under the request in its collection");
         saveExample.setVisible(false);
-        saveExample.addActionListener(e -> {
+        saveExample.addActionListener(_ -> {
             if (saveExampleAction != null && current != null && !current.isError()) {
                 saveExampleAction.run();
             }
@@ -172,7 +172,7 @@ public class ResponseView extends JPanel {
     public void flashSaved() {
         saveExample.setText("Saved");
         saveExample.setEnabled(false);
-        javax.swing.Timer t = new javax.swing.Timer(1500, e -> {
+        javax.swing.Timer t = new javax.swing.Timer(1500, _ -> {
             saveExample.setText("Save response");
             saveExample.setEnabled(true);
         });
@@ -236,7 +236,7 @@ public class ResponseView extends JPanel {
         } else {
             try {
                 htmlPreview.setText(ct.contains("html") ? text : "<html><body><pre>" + escape(text) + "</pre></body></html>");
-            } catch (RuntimeException e) {
+            } catch (RuntimeException _) {
                 htmlPreview.setText("<html><body>Preview not available</body></html>");
             }
             htmlPreview.setCaretPosition(0);

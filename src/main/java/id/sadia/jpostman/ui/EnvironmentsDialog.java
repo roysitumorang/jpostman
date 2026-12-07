@@ -64,14 +64,14 @@ public class EnvironmentsDialog extends JDialog {
         });
         JButton add = new JButton("New environment");
         add.setToolTipText("Create an empty environment");
-        add.addActionListener(e -> {
+        add.addActionListener(_ -> {
             commit();
             Environment env = store.create("New environment");
             reloadList(env);
         });
         JButton dup = new JButton("Duplicate environment");
         dup.setToolTipText("Copy the selected environment and all its variables");
-        dup.addActionListener(e -> {
+        dup.addActionListener(_ -> {
             commit();
             if (list.getSelectedValue() instanceof Environment env) {
                 Environment copy = env.duplicate();
@@ -81,7 +81,7 @@ public class EnvironmentsDialog extends JDialog {
         });
         JButton del = new JButton("Delete environment");
         del.setToolTipText("Delete the selected environment and all its variables");
-        del.addActionListener(e -> {
+        del.addActionListener(_ -> {
             if (list.getSelectedValue() instanceof Environment env && JOptionPane.showConfirmDialog(this,
                     "Delete environment \"" + env.name + "\"?", "Delete environment", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
                 editing = null;
@@ -116,7 +116,7 @@ public class EnvironmentsDialog extends JDialog {
         split.setBorder(null);
 
         JButton close = new JButton("Close");
-        close.addActionListener(e -> dispose());
+        close.addActionListener(_ -> dispose());
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         bottom.add(close);
 

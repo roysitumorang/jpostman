@@ -89,7 +89,7 @@ public class CollectionsPanel extends JPanel {
         JButton add = new JButton("New");
         add.setToolTipText("New collection");
         add.putClientProperty("JButton.buttonType", "toolBarButton");
-        add.addActionListener(e -> {
+        add.addActionListener(_ -> {
             String name = ask("New collection", "Collection name", "New collection");
             if (name != null) {
                 expanded.add(store.createCollection(name).id);
@@ -359,7 +359,7 @@ public class CollectionsPanel extends JPanel {
 
     protected static JMenuItem item(String text, Runnable action) {
         JMenuItem it = new JMenuItem(text);
-        it.addActionListener(e -> action.run());
+        it.addActionListener(_ -> action.run());
         return it;
     }
 

@@ -155,14 +155,14 @@ public class MainFrame extends JFrame {
         ButtonGroup group = new ButtonGroup();
         for (AppTheme t : AppTheme.values()) {
             JRadioButtonMenuItem item = new JRadioButtonMenuItem(t.toString(), t == ThemeManager.current());
-            item.addActionListener(e -> setTheme(t));
+            item.addActionListener(_ -> setTheme(t));
             group.add(item);
             theme.add(item);
             themeItems.put(t, item);
         }
         JMenuItem toggle = new JMenuItem("Toggle light/dark");
         toggle.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_L, mod | InputEvent.SHIFT_DOWN_MASK));
-        toggle.addActionListener(e -> setTheme(ThemeManager.current().toggled()));
+        toggle.addActionListener(_ -> setTheme(ThemeManager.current().toggled()));
         view.add(theme);
         view.add(toggle);
         return view;
@@ -199,19 +199,19 @@ public class MainFrame extends JFrame {
         JMenu file = new JMenu("File");
         JMenuItem newTab = new JMenuItem("New tab");
         newTab.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, mod));
-        newTab.addActionListener(e -> tabs.newTab());
+        newTab.addActionListener(_ -> tabs.newTab());
         JMenuItem closeTab = new JMenuItem("Close tab");
         closeTab.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, mod));
-        closeTab.addActionListener(e -> tabs.closeCurrent());
+        closeTab.addActionListener(_ -> tabs.closeCurrent());
         JMenuItem importFile = new JMenuItem("Import…");
         importFile.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, mod));
-        importFile.addActionListener(e -> importFile());
+        importFile.addActionListener(_ -> importFile());
         JMenuItem importCurl = new JMenuItem("Import cURL…");
-        importCurl.addActionListener(e -> importCurl());
+        importCurl.addActionListener(_ -> importCurl());
         JMenuItem exportEnv = new JMenuItem("Export environment…");
-        exportEnv.addActionListener(e -> exportEnvironment());
+        exportEnv.addActionListener(_ -> exportEnvironment());
         JMenuItem exit = new JMenuItem("Exit");
-        exit.addActionListener(e -> dispose());
+        exit.addActionListener(_ -> dispose());
         file.add(newTab);
         file.add(closeTab);
         file.addSeparator();
@@ -224,7 +224,7 @@ public class MainFrame extends JFrame {
         bar.add(buildViewMenu(mod));
         JMenu help = new JMenu("Help");
         JMenuItem about = new JMenuItem("About");
-        about.addActionListener(e -> new AboutDialog(this, id.sadia.jpostman.BuildInfo.load()).setVisible(true));
+        about.addActionListener(_ -> new AboutDialog(this, id.sadia.jpostman.BuildInfo.load()).setVisible(true));
         help.add(about);
         bar.add(help);
 
@@ -234,7 +234,7 @@ public class MainFrame extends JFrame {
         bar.add(envLabel);
         envBox.setMaximumSize(new Dimension(220, 28));
         envBox.setPreferredSize(new Dimension(200, 26));
-        envBox.addActionListener(e -> {
+        envBox.addActionListener(_ -> {
             if (!envReloading) {
                 Object sel = envBox.getSelectedItem();
                 ctx.environments().setActive(sel instanceof Environment env ? env : null);
@@ -244,12 +244,12 @@ public class MainFrame extends JFrame {
         JButton toggle = new JButton(themeButtonText(ThemeManager.current()));
         toggle.putClientProperty("JButton.buttonType", "toolBarButton");
         toggle.setToolTipText("Toggle light/dark theme");
-        toggle.addActionListener(e -> setTheme(ThemeManager.current().toggled()));
+        toggle.addActionListener(_ -> setTheme(ThemeManager.current().toggled()));
         themeToggle = toggle;
         JButton manage = new JButton("Manage");
         manage.putClientProperty("JButton.buttonType", "toolBarButton");
         manage.setToolTipText("Edit environments and globals");
-        manage.addActionListener(e -> new EnvironmentsDialog(this, ctx.environments()).setVisible(true));
+        manage.addActionListener(_ -> new EnvironmentsDialog(this, ctx.environments()).setVisible(true));
         bar.add(manage);
         bar.add(Box.createHorizontalStrut(6));
         bar.add(toggle);

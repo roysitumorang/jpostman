@@ -50,7 +50,7 @@ public class BodyEditor extends JPanel {
         ButtonGroup group = new ButtonGroup();
         for (BodyType t : BodyType.values()) {
             JRadioButton rb = new JRadioButton(t.label());
-            rb.addActionListener(e -> setType(t, true));
+            rb.addActionListener(_ -> setType(t, true));
             group.add(rb);
             typeButtons.put(t, rb);
             header.add(rb);
@@ -61,11 +61,11 @@ public class BodyEditor extends JPanel {
         header.add(beautify);
         header.add(Box.createHorizontalGlue());
         languageBox.setMaximumSize(languageBox.getPreferredSize());
-        languageBox.addActionListener(e -> {
+        languageBox.addActionListener(_ -> {
             applyLanguage();
             fire();
         });
-        beautify.addActionListener(e -> beautify());
+        beautify.addActionListener(_ -> beautify());
 
         JLabel none = new JLabel("This request does not have a body", SwingConstants.CENTER);
         none.setEnabled(false);
@@ -90,7 +90,7 @@ public class BodyEditor extends JPanel {
         binaryPath.setEditable(false);
         binaryPath.putClientProperty("JTextField.placeholderText", "No file selected");
         JButton browse = new JButton("Select file…");
-        browse.addActionListener(e -> {
+        browse.addActionListener(_ -> {
             JFileChooser chooser = new JFileChooser();
             if (!binaryPath.getText().isBlank()) {
                 chooser.setSelectedFile(new File(binaryPath.getText()));

@@ -40,7 +40,7 @@ public final class XmlFormat {
             StringWriter w = new StringWriter();
             t.transform(new DOMSource(doc), new StreamResult(w));
             return w.toString().trim();
-        } catch (Exception e) {
+        } catch (Exception _) {
             return xml;
         }
     }

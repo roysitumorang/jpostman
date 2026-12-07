@@ -29,7 +29,7 @@ public final class Cookies {
                         out.add(new Cookie(c.getName(), c.getValue(), nz(c.getDomain()), nz(c.getPath()),
                                 expires, c.isHttpOnly(), c.getSecure()));
                     }
-                } catch (IllegalArgumentException ignored) {
+                } catch (IllegalArgumentException _) {
                     // malformed cookie: skip it
                 }
             }

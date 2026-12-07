@@ -102,7 +102,7 @@ public class HttpExecutor {
             r.statusText = HttpStatus.reason(r.status);
             r.headers = copyHeaders(resp.headers().map());
             r.body = resp.body() == null ? new byte[0] : resp.body();
-        } catch (InterruptedException e) {
+        } catch (InterruptedException _) {
             r.error = CANCELLED;
         } catch (Exception e) {
             r.error = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());

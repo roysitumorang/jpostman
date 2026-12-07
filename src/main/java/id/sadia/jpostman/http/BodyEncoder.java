@@ -85,7 +85,7 @@ public final class BodyEncoder {
         try {
             String t = Files.probeContentType(p);
             return t == null ? "application/octet-stream" : t;
-        } catch (IOException e) {
+        } catch (IOException _) {
             return "application/octet-stream";
         }
     }
