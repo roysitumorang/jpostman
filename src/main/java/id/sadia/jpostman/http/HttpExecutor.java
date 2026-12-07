@@ -1,5 +1,6 @@
 package id.sadia.jpostman.http;
 
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.KeyValue;
 import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.model.ResponseModel;
@@ -20,6 +21,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Sends {@link RequestModel}s with {@link java.net.http.HttpClient}. */
 public class HttpExecutor {
@@ -44,44 +46,82 @@ public class HttpExecutor {
         return cookies;
     }
 
-    public record Call(CompletableFuture<?> raw, CompletableFuture<ResponseModel> result) {
+    /** A request in flight; cancel it with {@link #cancel()}. */
+    public static final class Call {
+        private final AtomicReference<CompletableFuture<?>> current = new AtomicReference<>();
+        private final CompletableFuture<ResponseModel> result = new CompletableFuture<>();
+
+        public CompletableFuture<ResponseModel> result() {
+            return result;
+        }
+
         public void cancel() {
-            raw.cancel(true);
-            result.cancel(true);
+            CompletableFuture<?> f = current.get();
+            if (f != null) {
+                f.cancel(true);
+            }
+            ResponseModel r = new ResponseModel();
+            r.error = CANCELLED;
+            result.complete(r);
         }
     }
 
+    public static final String CANCELLED = "Request cancelled";
+
     public Call send(RequestModel req) {
+        Call call = new Call();
+        long start = System.nanoTime();
+        attempt(req, null, call, start);
+        return call;
+    }
+
+    private void attempt(RequestModel req, String authorization, Call call, long start) {
         HttpRequest httpRequest;
         try {
-            httpRequest = build(req);
+            httpRequest = build(req, authorization);
         } catch (Exception e) {
             ResponseModel r = new ResponseModel();
             r.error = "Could not build request: " + e.getMessage();
-            CompletableFuture<ResponseModel> done = CompletableFuture.completedFuture(r);
-            return new Call(done, done);
+            call.result.complete(r);
+            return;
         }
-        long start = System.nanoTime();
         CompletableFuture<HttpResponse<byte[]>> raw = client.sendAsync(httpRequest, HttpResponse.BodyHandlers.ofByteArray());
-        CompletableFuture<ResponseModel> result = raw.handle((resp, ex) -> {
+        call.current.set(raw);
+        raw.whenComplete((resp, ex) -> {
+            if (call.result.isDone()) {
+                return;
+            }
+            if (ex == null && authorization == null && needsDigest(req, resp)) {
+                Map<String, String> challenge = DigestAuth.parseChallenge(
+                        resp.headers().allValues("www-authenticate").stream()
+                                .filter(v -> v.toLowerCase().startsWith("digest")).findFirst().orElse(null));
+                String header = DigestAuth.authorization(challenge, req.method.name(), httpRequest.uri(),
+                        req.auth.username, req.auth.password);
+                attempt(req, header, call, start);
+                return;
+            }
             ResponseModel r = new ResponseModel();
             r.timeMillis = (System.nanoTime() - start) / 1_000_000;
             if (ex != null) {
                 Throwable cause = ex instanceof CompletionException && ex.getCause() != null ? ex.getCause() : ex;
-                r.error = cause instanceof CancellationException ? "Request cancelled"
+                r.error = cause instanceof CancellationException ? CANCELLED
                         : cause.getClass().getSimpleName() + (cause.getMessage() == null ? "" : ": " + cause.getMessage());
-                return r;
+            } else {
+                r.status = resp.statusCode();
+                r.statusText = HttpStatus.reason(r.status);
+                r.headers = copyHeaders(resp.headers().map());
+                r.body = resp.body() == null ? new byte[0] : resp.body();
             }
-            r.status = resp.statusCode();
-            r.statusText = HttpStatus.reason(r.status);
-            r.headers = copyHeaders(resp.headers().map());
-            r.body = resp.body() == null ? new byte[0] : resp.body();
-            return r;
+            call.result.complete(r);
         });
-        return new Call(raw, result);
     }
 
-    HttpRequest build(RequestModel req) throws IOException {
+    private static boolean needsDigest(RequestModel req, HttpResponse<?> resp) {
+        return resp.statusCode() == 401 && req.auth != null && req.auth.type == AuthType.DIGEST
+                && resp.headers().allValues("www-authenticate").stream().anyMatch(v -> v.toLowerCase().startsWith("digest"));
+    }
+
+    HttpRequest build(RequestModel req, String authorization) throws IOException {
         HttpRequest.Builder b = HttpRequest.newBuilder(UrlUtil.toUri(req.url))
                 .timeout(Duration.ofMinutes(5));
         boolean hasUserAgent = false;
@@ -94,6 +134,9 @@ public class HttpExecutor {
             hasUserAgent |= name.equalsIgnoreCase("user-agent");
             hasContentType |= name.equalsIgnoreCase("content-type");
             b.header(name, h.value == null ? "" : h.value);
+        }
+        if (authorization != null) {
+            b.setHeader("Authorization", authorization);
         }
         if (!hasUserAgent) {
             b.header("User-Agent", USER_AGENT);

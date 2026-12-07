@@ -34,6 +34,7 @@ public class CodeEditor extends JPanel {
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setFoldIndicatorEnabled(true);
         add(scroll, BorderLayout.CENTER);
+        ThemeManager.register(this);
     }
 
     public String getText() {

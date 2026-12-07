@@ -1,6 +1,7 @@
 package id.sadia.jpostman.ui;
 
 import id.sadia.jpostman.AppContext;
+import id.sadia.jpostman.codegen.CurlGenerator;
 import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.model.TabsState;
 
@@ -12,6 +13,8 @@ import javax.swing.JPopupMenu;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import java.awt.FlowLayout;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -153,6 +156,8 @@ public class RequestTabs extends JTabbedPane {
         JPopupMenu menu = new JPopupMenu();
         menu.add(item("Rename…", () -> rename(i)));
         menu.add(item("Duplicate", () -> open(panelAt(i).getModel().duplicate())));
+        menu.add(item("Copy as cURL", () -> Toolkit.getDefaultToolkit().getSystemClipboard()
+                .setContents(new StringSelection(CurlGenerator.command(panelAt(i).resolvedRequest())), null)));
         menu.addSeparator();
         menu.add(item("Close", () -> closeTab(i)));
         menu.add(item("Close others", () -> closeOthers(i)));

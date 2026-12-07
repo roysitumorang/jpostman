@@ -26,3 +26,21 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
   rename/duplicate/close others from the tab menu. Open tabs are restored on the next start.
 - History: every sent request is listed in the sidebar by day (up to 500, filterable). Double-click
   to reopen one in a new tab.
+- Collections: organize saved requests in collections and nested folders (drag and drop to move),
+  with descriptions. `Ctrl+S` saves the current tab to its collection or asks where to put it.
+- Environments and globals: `{{name}}` variables in URL, params, headers and body. Scopes are
+  globals < collection variables < active environment. Dynamic variables: `{{$guid}}`,
+  `{{$timestamp}}`, `{{$isoTimestamp}}`, `{{$randomInt}}`. Hover the URL to see it resolved.
+- Import/export: File → Import… detects Postman collections (v2.0/v2.1), Postman environments and
+  OpenAPI 3 / Swagger 2 (JSON or YAML). Export a collection as Postman or OpenAPI (YAML or JSON)
+  from its context menu, and environments from File → Export environment…. Import cURL from the
+  File menu or just paste a `curl …` command into the URL bar; "Copy as cURL" is on the tab menu.
+- Code snippets (`</>` next to Send): cURL, Java (HttpClient), Python (requests), JavaScript (fetch),
+  Go (net/http) and Rust (reqwest), with variables resolved.
+- Auth: Basic, Bearer token, API key (header or query) and Digest (MD5/SHA-256, answers the 401
+  challenge automatically). Requests can inherit auth from their folder or collection.
+- API docs: right-click a collection → "Generate API docs…" to write a self-contained HTML page
+  (sidebar, filter, light/dark) or Markdown (`.md`) with descriptions, params, headers, bodies,
+  auth and example cURL commands.
+- Themes: Light, Dark, macOS Light and macOS Dark (View → Theme, the toolbar button, or
+  `Ctrl+Shift+L`). Code editors switch color schemes too, and the choice is remembered.

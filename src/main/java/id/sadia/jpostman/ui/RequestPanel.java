@@ -1,12 +1,15 @@
 package id.sadia.jpostman.ui;
 
 import id.sadia.jpostman.AppContext;
+import id.sadia.jpostman.http.AuthApplier;
 import id.sadia.jpostman.http.HttpExecutor;
+import id.sadia.jpostman.io.CurlParser;
 import id.sadia.jpostman.model.HttpMethod;
 import id.sadia.jpostman.model.KeyValue;
 import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.model.ResponseModel;
 import id.sadia.jpostman.util.UrlUtil;
+import id.sadia.jpostman.util.Variables;
 
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
@@ -22,10 +25,13 @@ import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.BorderLayout;
+import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /** Editor for one request (method, URL, params, headers, body) plus its response. */
 public class RequestPanel extends JPanel {
@@ -33,12 +39,18 @@ public class RequestPanel extends JPanel {
     private RequestModel model;
 
     private final JComboBox<HttpMethod> methodBox = new JComboBox<>(HttpMethod.values());
-    private final JTextField urlField = new JTextField();
+    private final JTextField urlField = new JTextField() {
+        @Override
+        public String getToolTipText(java.awt.event.MouseEvent event) {
+            return resolvedUrlTip();
+        }
+    };
     private final JButton sendButton = new JButton("Send");
     private final JTabbedPane requestTabs = new JTabbedPane();
     private final KeyValueTable paramsTable = new KeyValueTable("Key", "Value");
     private final KeyValueTable headersTable = new KeyValueTable("Header", "Value");
     private final BodyEditor bodyEditor = new BodyEditor();
+    private final AuthEditor authEditor = new AuthEditor(true);
     private final ResponseView responseView = new ResponseView();
     private final List<Runnable> changeListeners = new ArrayList<>();
 
@@ -51,6 +63,7 @@ public class RequestPanel extends JPanel {
         this.model = model;
 
         urlField.putClientProperty("JTextField.placeholderText", "Enter a URL, e.g. https://httpbin.org/get");
+        urlField.setToolTipText("");
         sendButton.putClientProperty("JButton.buttonType", "default");
         sendButton.addActionListener(e -> sendOrCancel());
         urlField.addActionListener(e -> sendOrCancel());
@@ -59,9 +72,16 @@ public class RequestPanel extends JPanel {
         bar.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         bar.add(methodBox, BorderLayout.WEST);
         bar.add(urlField, BorderLayout.CENTER);
-        bar.add(sendButton, BorderLayout.EAST);
+        JButton codeButton = new JButton("</>");
+        codeButton.setToolTipText("Code snippet");
+        codeButton.addActionListener(e -> showCode());
+        JPanel actions = new JPanel(new GridLayout(1, 2, 6, 0));
+        actions.add(sendButton);
+        actions.add(codeButton);
+        bar.add(actions, BorderLayout.EAST);
 
         requestTabs.addTab("Params", paramsTable);
+        requestTabs.addTab("Auth", authEditor);
         requestTabs.addTab("Headers", headersTable);
         requestTabs.addTab("Body", bodyEditor);
 
@@ -99,6 +119,7 @@ public class RequestPanel extends JPanel {
         paramsTable.onChange(this::paramsEdited);
         headersTable.onChange(this::fireChanged);
         bodyEditor.onChange(this::fireChanged);
+        authEditor.onChange(this::fireChanged);
         methodBox.addActionListener(e -> fireChanged());
     }
 
@@ -114,9 +135,14 @@ public class RequestPanel extends JPanel {
         });
     }
 
-    /** URL changed: rebuild the params table, keeping disabled rows. */
+    /** URL changed: rebuild the params table, keeping disabled rows. A pasted cURL command is imported. */
     private void urlEdited() {
         if (syncing) {
+            return;
+        }
+        if (CurlParser.looksLikeCurl(urlField.getText())) {
+            String command = urlField.getText();
+            SwingUtilities.invokeLater(() -> importCurl(command));
             return;
         }
         syncing = true;
@@ -164,6 +190,28 @@ public class RequestPanel extends JPanel {
         urlField.requestFocusInWindow();
     }
 
+    private void importCurl(String command) {
+        try {
+            RequestModel parsed = CurlParser.parse(command);
+            parsed.id = model.id;
+            parsed.name = model.name;
+            parsed.description = model.description;
+            load(parsed);
+            fireChanged();
+        } catch (IllegalArgumentException e) {
+            // Not a complete command yet; leave the text as typed.
+        }
+    }
+
+    private void showCode() {
+        new CodeSnippetDialog(SwingUtilities.getWindowAncestor(this), resolvedRequest()).setVisible(true);
+    }
+
+    /** The current request with variables resolved, as it would be sent. */
+    public RequestModel resolvedRequest() {
+        return prepare(getModel().copy());
+    }
+
     public void onChange(Runnable r) {
         changeListeners.add(r);
     }
@@ -183,6 +231,7 @@ public class RequestPanel extends JPanel {
             paramsTable.setRows(m.params.isEmpty() ? UrlUtil.parseQuery(m.url) : m.params);
             headersTable.setRows(m.headers);
             bodyEditor.load(m.body);
+            authEditor.load(m.auth);
         } finally {
             syncing = false;
         }
@@ -202,6 +251,7 @@ public class RequestPanel extends JPanel {
         model.params = paramsTable.getRows();
         model.headers = headersTable.getRows();
         model.body = bodyEditor.getBody();
+        model.auth = authEditor.getAuth();
     }
 
     public void sendOrCancel() {
@@ -225,21 +275,42 @@ public class RequestPanel extends JPanel {
             ResponseModel r = resp;
             if (r == null) {
                 r = new ResponseModel();
-                r.error = ex == null ? "Unknown error" : "Request cancelled";
+                r.error = ex == null ? "Unknown error" : HttpExecutor.CANCELLED;
             }
             responseView.show(r);
             onResponse(edited, prepared, r);
         }));
     }
 
-    /** Hook for turning the edited request into the request that is actually sent. */
+    /** Turns the edited request into the request that is actually sent: resolves {{variables}} and auth. */
     protected RequestModel prepare(RequestModel request) {
-        return request;
+        Map<String, String> vars = ctx.variablesFor(request);
+        RequestModel resolved = Variables.resolveRequest(request, vars);
+        return AuthApplier.apply(resolved, Variables.resolveAuth(ctx.effectiveAuth(request), vars));
+    }
+
+    private String resolvedUrlTip() {
+        String url = urlField.getText();
+        if (!url.contains("{{")) {
+            return null;
+        }
+        Map<String, String> vars = ctx.variablesFor(model);
+        String resolved = Variables.resolve(url, vars);
+        Set<String> missing = Variables.unresolved(url, vars);
+        String tip = "<html>" + escape(resolved);
+        if (!missing.isEmpty()) {
+            tip += "<br><font color='#D64545'>Undefined: " + escape(String.join(", ", missing)) + "</font>";
+        }
+        return tip + "</html>";
+    }
+
+    private static String escape(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;");
     }
 
     /** Called on the EDT after a response (or error) arrives. */
     protected void onResponse(RequestModel edited, RequestModel sent, ResponseModel response) {
-        if (!response.isError() || !"Request cancelled".equals(response.error)) {
+        if (!response.isError() || !HttpExecutor.CANCELLED.equals(response.error)) {
             ctx.history().record(edited, response);
         }
     }
