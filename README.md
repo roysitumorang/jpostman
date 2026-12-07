@@ -42,3 +42,5 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
 - API docs: right-click a collection → "Generate API docs…" to write a self-contained HTML page
   (sidebar, filter, light/dark) or Markdown (`.md`) with descriptions, params, headers, bodies,
   auth and example cURL commands.
+- Themes: Light, Dark, macOS Light and macOS Dark (View → Theme, the toolbar button, or
+  `Ctrl+Shift+L`). Code editors switch color schemes too, and the choice is remembered.

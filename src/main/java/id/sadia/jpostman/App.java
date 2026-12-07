@@ -1,7 +1,9 @@
 package id.sadia.jpostman;
 
-import com.formdev.flatlaf.FlatLightLaf;
+import id.sadia.jpostman.model.AppTheme;
+import id.sadia.jpostman.model.Settings;
 import id.sadia.jpostman.ui.MainFrame;
+import id.sadia.jpostman.ui.ThemeManager;
 
 import javax.swing.SwingUtilities;
 
@@ -15,8 +17,10 @@ public final class App {
         System.setProperty("jdk.httpclient.allowRestrictedHeaders", "host");
         System.setProperty("flatlaf.uiScale.allowScaleDown", "true");
         SwingUtilities.invokeLater(() -> {
-            FlatLightLaf.setup();
-            new MainFrame(new AppContext()).setVisible(true);
+            AppContext ctx = new AppContext();
+            Settings s = ctx.settings().get();
+            ThemeManager.install(s.theme == null ? AppTheme.LIGHT : s.theme, s.editorFontSize);
+            new MainFrame(ctx).setVisible(true);
         });
     }
 }

@@ -4,12 +4,14 @@ import id.sadia.jpostman.AppContext;
 import id.sadia.jpostman.io.CurlParser;
 import id.sadia.jpostman.io.Importer;
 import id.sadia.jpostman.io.PostmanEnvironmentIO;
+import id.sadia.jpostman.model.AppTheme;
 import id.sadia.jpostman.model.Environment;
 import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.model.TabsState;
 import id.sadia.jpostman.util.JsonFiles;
 
 import javax.swing.Box;
+import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
@@ -21,18 +23,22 @@ import javax.swing.JMenuItem;
 import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JOptionPane;
+import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Toolkit;
+import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
 import java.nio.file.Path;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /** The main application window. */
 public class MainFrame extends JFrame {
@@ -41,6 +47,8 @@ public class MainFrame extends JFrame {
     protected final JTabbedPane sidebar = new JTabbedPane();
     private final JComboBox<Object> envBox = new JComboBox<>();
     private boolean envReloading;
+    private JButton themeToggle;
+    private final Map<AppTheme, JRadioButtonMenuItem> themeItems = new EnumMap<>(AppTheme.class);
 
     public MainFrame(AppContext ctx) {
         super("jpostman");
@@ -145,6 +153,38 @@ public class MainFrame extends JFrame {
         }
     }
 
+    private JMenu buildViewMenu(int mod) {
+        JMenu view = new JMenu("View");
+        JMenu theme = new JMenu("Theme");
+        ButtonGroup group = new ButtonGroup();
+        for (AppTheme t : AppTheme.values()) {
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(t.toString(), t == ThemeManager.current());
+            item.addActionListener(e -> setTheme(t));
+            group.add(item);
+            theme.add(item);
+            themeItems.put(t, item);
+        }
+        JMenuItem toggle = new JMenuItem("Toggle light/dark");
+        toggle.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_L, mod | InputEvent.SHIFT_DOWN_MASK));
+        toggle.addActionListener(e -> setTheme(ThemeManager.current().toggled()));
+        view.add(theme);
+        view.add(toggle);
+        return view;
+    }
+
+    private static String themeButtonText(AppTheme current) {
+        return current.isDark() ? "Light theme" : "Dark theme";
+    }
+
+    /** Switches the theme for the whole app and remembers it. */
+    public void setTheme(AppTheme theme) {
+        ThemeManager.apply(theme);
+        themeItems.get(theme).setSelected(true);
+        themeToggle.setText(themeButtonText(theme));
+        ctx.settings().get().theme = theme;
+        ctx.settings().save();
+    }
+
     private void reloadEnvironments() {
         envReloading = true;
         try {
@@ -189,6 +229,7 @@ public class MainFrame extends JFrame {
         file.addSeparator();
         file.add(exit);
         bar.add(file);
+        bar.add(buildViewMenu(mod));
 
         bar.add(Box.createHorizontalGlue());
         JLabel envLabel = new JLabel("Environment ");
@@ -203,11 +244,18 @@ public class MainFrame extends JFrame {
             }
         });
         bar.add(envBox);
+        JButton toggle = new JButton(themeButtonText(ThemeManager.current()));
+        toggle.putClientProperty("JButton.buttonType", "toolBarButton");
+        toggle.setToolTipText("Toggle light/dark theme");
+        toggle.addActionListener(e -> setTheme(ThemeManager.current().toggled()));
+        themeToggle = toggle;
         JButton manage = new JButton("Manage");
         manage.putClientProperty("JButton.buttonType", "toolBarButton");
         manage.setToolTipText("Edit environments and globals");
         manage.addActionListener(e -> new EnvironmentsDialog(this, ctx.environments()).setVisible(true));
         bar.add(manage);
+        bar.add(Box.createHorizontalStrut(6));
+        bar.add(toggle);
         ctx.environments().onChange(this::reloadEnvironments);
         reloadEnvironments();
         return bar;
