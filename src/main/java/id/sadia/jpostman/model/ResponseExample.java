@@ -46,7 +46,7 @@ public class ResponseExample {
         r.status = status;
         r.statusText = statusText == null ? "" : statusText;
         for (KeyValue kv : headers) {
-            r.headers.computeIfAbsent(kv.key, k -> new ArrayList<>()).add(kv.value);
+            r.headers.computeIfAbsent(kv.key, _ -> new ArrayList<>()).add(kv.value);
         }
         // The text was decoded with the response charset; keep the viewer decoding it the same way.
         r.body = (body == null ? "" : body).getBytes(r.charset());

@@ -15,7 +15,7 @@ public enum HttpMethod {
         }
         try {
             return valueOf(s.trim().toUpperCase());
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException _) {
             return GET;
         }
     }

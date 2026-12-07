@@ -39,15 +39,15 @@ public class CodeSnippetDialog extends JDialog {
             }
         });
         language.setSelectedItem(lastUsed);
-        language.addActionListener(e -> render());
+        language.addActionListener(_ -> render());
 
         JButton copy = new JButton("Copy");
-        copy.addActionListener(e -> Toolkit.getDefaultToolkit().getSystemClipboard()
+        copy.addActionListener(_ -> Toolkit.getDefaultToolkit().getSystemClipboard()
                 .setContents(new StringSelection(editor.getText()), null));
         // Soft wrap only changes how lines are shown; Copy still copies the original lines.
         JToggleButton wrap = new JToggleButton("Wrap lines", wrapLines);
         wrap.setToolTipText("Wrap long lines to fit the width");
-        wrap.addActionListener(e -> {
+        wrap.addActionListener(_ -> {
             wrapLines = wrap.isSelected();
             editor.setLineWrap(wrapLines);
         });

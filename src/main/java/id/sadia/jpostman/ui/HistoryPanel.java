@@ -66,7 +66,7 @@ public class HistoryPanel extends JPanel {
         });
         JButton clear = new JButton("Clear");
         clear.putClientProperty("JButton.buttonType", "toolBarButton");
-        clear.addActionListener(e -> {
+        clear.addActionListener(_ -> {
             if (JOptionPane.showConfirmDialog(this, "Clear all history?", "Clear history",
                     JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
                 store.clear();
@@ -128,9 +128,9 @@ public class HistoryPanel extends JPanel {
         }
         JPopupMenu menu = new JPopupMenu();
         JMenuItem open = new JMenuItem("Open in new tab");
-        open.addActionListener(a -> opener.accept(h));
+        open.addActionListener(_ -> opener.accept(h));
         JMenuItem delete = new JMenuItem("Delete");
-        delete.addActionListener(a -> store.remove(h));
+        delete.addActionListener(_ -> store.remove(h));
         menu.add(open);
         menu.add(delete);
         menu.show(tree, e.getX(), e.getY());

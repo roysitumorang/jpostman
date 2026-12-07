@@ -28,7 +28,7 @@ public final class BuildInfo {
             if (in != null) {
                 into.load(in);
             }
-        } catch (Exception ignored) {
+        } catch (Exception _) {
             // keep what was read so far
         }
     }
@@ -66,7 +66,7 @@ public final class BuildInfo {
             return java.time.OffsetDateTime.parse(raw)
                     .atZoneSameInstant(java.time.ZoneId.systemDefault())
                     .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm z"));
-        } catch (RuntimeException e) {
+        } catch (RuntimeException _) {
             return raw;
         }
     }

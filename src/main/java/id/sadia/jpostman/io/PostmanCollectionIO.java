@@ -188,7 +188,7 @@ public final class PostmanCollectionIO {
                 String vars = body.path("graphql").path("variables").asText("");
                 try {
                     gql.set("variables", vars.isBlank() ? Json.MAPPER.createObjectNode() : Json.MAPPER.readTree(vars));
-                } catch (Exception e) {
+                } catch (Exception _) {
                     gql.put("variables", vars);
                 }
                 b.raw = gql.toPrettyString();
