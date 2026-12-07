@@ -79,9 +79,7 @@ public class RequestPanel extends JPanel {
         codeButton.setToolTipText("Code snippet");
         codeButton.addActionListener(e -> showCode());
         JButton saveButton = new JButton("Save");
-        String mod = java.awt.Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx() == java.awt.event.InputEvent.META_DOWN_MASK
-                ? "Cmd" : "Ctrl";
-        saveButton.setToolTipText("Save this request to its collection, or choose where to save it (" + mod + "+S)");
+        saveButton.setToolTipText("Save this request to its collection, or choose where to save it");
         saveButton.addActionListener(e -> {
             MainFrame frame = (MainFrame) SwingUtilities.getAncestorOfClass(MainFrame.class, this);
             if (frame != null) {
