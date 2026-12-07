@@ -1,7 +1,9 @@
 package id.sadia.jpostman.http;
 
+import id.sadia.jpostman.model.BodyModel;
 import id.sadia.jpostman.model.HttpMethod;
 import id.sadia.jpostman.model.KeyValue;
+import id.sadia.jpostman.model.RawLanguage;
 import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.model.ResponseModel;
 import org.junit.jupiter.api.Test;
@@ -20,7 +22,7 @@ class HttpExecutorTest {
             req.method = HttpMethod.POST;
             req.url = server.url("/echo?a=1");
             req.headers = List.of(new KeyValue("X-Test", "yes"));
-            req.body = "hello";
+            req.body = BodyModel.raw(RawLanguage.TEXT, "hello");
             ResponseModel r = new HttpExecutor().send(req).result().get();
             assertNull(r.error);
             assertEquals(200, r.status);

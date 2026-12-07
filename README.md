@@ -16,3 +16,31 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
 
 - Request editor: method, URL, query params (kept in sync with the URL), headers and body.
 - `Ctrl+Enter` (`Cmd+Enter` on macOS) sends the current request.
+- Body types: raw (JSON, XML, text, HTML, JavaScript with highlighting and Beautify), multipart
+  form-data (text and file fields), `x-www-form-urlencoded` and binary file. A matching
+  `Content-Type` is added unless you set one yourself.
+- Response viewer: colored status, time and size; body as Pretty (JSON/XML formatted), Raw or
+  Preview (HTML and images); headers and cookies tables; copy or save the body. Cookies are kept
+  for the session and sent on later requests.
+- Tabs: open many requests at once (`Ctrl+T` new, `Ctrl+W` close, middle-click to close),
+  rename/duplicate/close others from the tab menu. Open tabs are restored on the next start.
+- History: every sent request is listed in the sidebar by day (up to 500, filterable). Double-click
+  to reopen one in a new tab.
+- Collections: organize saved requests in collections and nested folders (drag and drop to move),
+  with descriptions. `Ctrl+S` saves the current tab to its collection or asks where to put it.
+- Environments and globals: `{{name}}` variables in URL, params, headers and body. Scopes are
+  globals < collection variables < active environment. Dynamic variables: `{{$guid}}`,
+  `{{$timestamp}}`, `{{$isoTimestamp}}`, `{{$randomInt}}`. Hover the URL to see it resolved.
+- Import/export: File → Import… detects Postman collections (v2.0/v2.1), Postman environments and
+  OpenAPI 3 / Swagger 2 (JSON or YAML). Export a collection as Postman or OpenAPI (YAML or JSON)
+  from its context menu, and environments from File → Export environment…. Import cURL from the
+  File menu or just paste a `curl …` command into the URL bar; "Copy as cURL" is on the tab menu.
+- Code snippets (`</>` next to Send): cURL, Java (HttpClient), Python (requests), JavaScript (fetch),
+  Go (net/http) and Rust (reqwest), with variables resolved.
+- Auth: Basic, Bearer token, API key (header or query) and Digest (MD5/SHA-256, answers the 401
+  challenge automatically). Requests can inherit auth from their folder or collection.
+- API docs: right-click a collection → "Generate API docs…" to write a self-contained HTML page
+  (sidebar, filter, light/dark) or Markdown (`.md`) with descriptions, params, headers, bodies,
+  auth and example cURL commands.
+- Themes: Light, Dark, macOS Light and macOS Dark (View → Theme, the toolbar button, or
+  `Ctrl+Shift+L`). Code editors switch color schemes too, and the choice is remembered.
