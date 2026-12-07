@@ -3,6 +3,8 @@ package id.sadia.jpostman.io;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import id.sadia.jpostman.model.AuthModel;
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.BodyModel;
 import id.sadia.jpostman.model.BodyType;
 import id.sadia.jpostman.model.CollectionNode;
@@ -44,6 +46,7 @@ public final class OpenApiImporter {
         CollectionNode col = CollectionNode.collection(info.path("title").asText("Imported API"));
         col.description = info.path("description").asText("");
         col.variables.add(new KeyValue("baseUrl", baseUrl()));
+        col.auth = securityAuth();
         Map<String, CollectionNode> folders = new LinkedHashMap<>();
         for (JsonNode tag : root.path("tags")) {
             CollectionNode f = CollectionNode.folder(tag.path("name").asText());
@@ -74,6 +77,36 @@ public final class OpenApiImporter {
         folders.values().stream().filter(f -> !f.children.isEmpty()).forEach(col.children::add);
         col.children.addAll(untagged);
         return col;
+    }
+
+    /** Maps the first supported security scheme to collection auth with {{variable}} placeholders. */
+    private AuthModel securityAuth() {
+        JsonNode schemes = swagger2 ? root.path("securityDefinitions") : root.path("components").path("securitySchemes");
+        Iterator<Map.Entry<String, JsonNode>> it = schemes.fields();
+        while (it.hasNext()) {
+            JsonNode s = deref(it.next().getValue());
+            String type = s.path("type").asText();
+            String scheme = s.path("scheme").asText("").toLowerCase();
+            if ((type.equals("http") && scheme.equals("basic")) || type.equals("basic")) {
+                return AuthModel.basic("{{username}}", "{{password}}");
+            }
+            if (type.equals("http") && scheme.equals("bearer") || type.equals("oauth2") || type.equals("openIdConnect")) {
+                return AuthModel.bearer("{{token}}");
+            }
+            if (type.equals("http") && scheme.equals("digest")) {
+                AuthModel a = AuthModel.basic("{{username}}", "{{password}}");
+                a.type = AuthType.DIGEST;
+                return a;
+            }
+            if (type.equals("apiKey") && !s.path("in").asText().equals("cookie")) {
+                AuthModel a = new AuthModel(AuthType.API_KEY);
+                a.keyName = s.path("name").asText("X-API-Key");
+                a.keyValue = "{{apiKey}}";
+                a.keyIn = s.path("in").asText().equals("query") ? AuthModel.KeyLocation.QUERY : AuthModel.KeyLocation.HEADER;
+                return a;
+            }
+        }
+        return new AuthModel(AuthType.NONE);
     }
 
     private String baseUrl() {

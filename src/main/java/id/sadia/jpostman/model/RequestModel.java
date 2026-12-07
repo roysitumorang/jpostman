@@ -14,6 +14,7 @@ public class RequestModel {
     public List<KeyValue> params = new ArrayList<>();
     public List<KeyValue> headers = new ArrayList<>();
     public BodyModel body = new BodyModel();
+    public AuthModel auth = new AuthModel();
 
     /** Deep copy that keeps the same id. */
     public RequestModel copy() {
@@ -26,6 +27,7 @@ public class RequestModel {
         r.params = KeyValue.copyAll(params);
         r.headers = KeyValue.copyAll(headers);
         r.body = body.copy();
+        r.auth = auth == null ? new AuthModel() : auth.copy();
         return r;
     }
 

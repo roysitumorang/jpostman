@@ -1,6 +1,8 @@
 package id.sadia.jpostman;
 
 import id.sadia.jpostman.http.HttpExecutor;
+import id.sadia.jpostman.model.AuthModel;
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.CollectionNode;
 import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.store.CollectionStore;
@@ -59,6 +61,26 @@ public class AppContext {
 
     public EnvironmentStore environments() {
         return environments;
+    }
+
+    /**
+     * The auth that applies to {@code request}: its own, or (for "inherit") the nearest folder or
+     * collection that sets one. Returns a NONE auth if nothing applies.
+     */
+    public AuthModel effectiveAuth(RequestModel request) {
+        AuthModel own = request.auth;
+        if (own != null && own.type != AuthType.INHERIT) {
+            return own;
+        }
+        CollectionNode node = collections.findRequest(request.id).orElse(null);
+        CollectionNode parent = node == null ? null : collections.parentOf(node);
+        while (parent != null) {
+            if (parent.auth != null && parent.auth.type != AuthType.INHERIT) {
+                return parent.auth;
+            }
+            parent = collections.parentOf(parent);
+        }
+        return new AuthModel(AuthType.NONE);
     }
 
     /**

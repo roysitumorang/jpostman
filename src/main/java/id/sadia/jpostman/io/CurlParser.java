@@ -1,5 +1,7 @@
 package id.sadia.jpostman.io;
 
+import id.sadia.jpostman.model.AuthModel;
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.BodyModel;
 import id.sadia.jpostman.model.BodyType;
 import id.sadia.jpostman.model.HttpMethod;
@@ -9,9 +11,7 @@ import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.util.Json;
 import id.sadia.jpostman.util.UrlUtil;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.Set;
 
@@ -43,6 +43,8 @@ public final class CurlParser {
         String url = null;
         String binary = null;
         boolean get = false;
+        boolean digest = false;
+        AuthModel auth = null;
 
         for (int i = 1; i < args.size(); i++) {
             String a = args.get(i);
@@ -102,10 +104,11 @@ public final class CurlParser {
                     i++;
                 }
                 case "-u", "--user" -> {
-                    headers.add(new KeyValue("Authorization", "Basic "
-                            + Base64.getEncoder().encodeToString(next.getBytes(StandardCharsets.UTF_8))));
+                    int c = next.indexOf(':');
+                    auth = AuthModel.basic(c < 0 ? next : next.substring(0, c), c < 0 ? "" : next.substring(c + 1));
                     i++;
                 }
+                case "--digest" -> digest = true;
                 case "-A", "--user-agent" -> {
                     headers.add(new KeyValue("User-Agent", next));
                     i++;
@@ -150,6 +153,12 @@ public final class CurlParser {
         r.method = method != null ? HttpMethod.parse(method) : hasBody ? HttpMethod.POST : HttpMethod.GET;
         r.headers = headers;
         r.body = body(headers, data, urlencoded, form, binary);
+        if (auth != null) {
+            if (digest) {
+                auth.type = AuthType.DIGEST;
+            }
+            r.auth = auth;
+        }
         return r;
     }
 

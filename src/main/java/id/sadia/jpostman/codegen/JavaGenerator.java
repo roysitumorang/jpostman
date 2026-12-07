@@ -25,6 +25,7 @@ public final class JavaGenerator implements CodeGenerator {
     public String generate(RequestModel r) {
         BodyModel b = r.body;
         StringBuilder sb = new StringBuilder();
+        sb.append(CodeGenerator.digestNote(r, "//"));
         sb.append("import java.net.URI;\n");
         sb.append("import java.net.http.HttpClient;\n");
         sb.append("import java.net.http.HttpRequest;\n");

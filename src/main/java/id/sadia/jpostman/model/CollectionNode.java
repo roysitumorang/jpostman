@@ -16,6 +16,8 @@ public class CollectionNode {
     public List<CollectionNode> children = new ArrayList<>();
     /** Collection variables (only used on {@link Kind#COLLECTION} nodes). */
     public List<KeyValue> variables = new ArrayList<>();
+    /** Auth for requests inside a collection or folder that inherit it. */
+    public AuthModel auth;
     /** Set only for {@link Kind#REQUEST}. */
     public RequestModel request;
 
@@ -53,6 +55,7 @@ public class CollectionNode {
         n.name = name;
         n.description = description;
         n.variables = KeyValue.copyAll(variables);
+        n.auth = auth == null ? null : auth.copy();
         if (request != null) {
             n.request = request.duplicate();
             n.id = n.request.id;

@@ -1,6 +1,8 @@
 package id.sadia.jpostman.io;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import id.sadia.jpostman.model.AuthModel;
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.BodyType;
 import id.sadia.jpostman.model.CollectionNode;
 import id.sadia.jpostman.model.Environment;
@@ -63,6 +65,27 @@ class PostmanCollectionIOTest {
         assertEquals("{{baseUrl}}/products?page=1", list.request.url);
         assertFalse(list.request.params.get(1).enabled);
         assertEquals("{\"n\":1}", back.children.get(0).children.get(1).request.body.raw);
+    }
+
+    @Test
+    void readsAndWritesAuth() throws Exception {
+        String json = """
+                {"info": {"name": "A", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+                 "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{tok}}"}]},
+                 "item": [{"name": "r", "request": {"method": "GET", "url": "x",
+                   "auth": {"type": "apikey", "apikey": [{"key": "key", "value": "K"}, {"key": "value", "value": "V"}, {"key": "in", "value": "query"}]}}},
+                   {"name": "inherit", "request": {"method": "GET", "url": "y"}}]}
+                """;
+        CollectionNode c = PostmanCollectionIO.read(Json.MAPPER.readTree(json));
+        assertEquals(AuthType.BEARER, c.auth.type);
+        assertEquals("{{tok}}", c.auth.token);
+        assertEquals(AuthType.API_KEY, c.children.get(0).request.auth.type);
+        assertEquals(AuthModel.KeyLocation.QUERY, c.children.get(0).request.auth.keyIn);
+        assertEquals(AuthType.INHERIT, c.children.get(1).request.auth.type);
+        CollectionNode back = PostmanCollectionIO.read(PostmanCollectionIO.write(c));
+        assertEquals("{{tok}}", back.auth.token);
+        assertEquals("V", back.children.get(0).request.auth.keyValue);
+        assertEquals(AuthType.INHERIT, back.children.get(1).request.auth.type);
     }
 
     @Test

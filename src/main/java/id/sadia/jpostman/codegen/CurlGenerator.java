@@ -1,5 +1,6 @@
 package id.sadia.jpostman.codegen;
 
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.BodyModel;
 import id.sadia.jpostman.model.HttpMethod;
 import id.sadia.jpostman.model.KeyValue;
@@ -32,6 +33,9 @@ public final class CurlGenerator implements CodeGenerator {
         parts.add("curl" + (r.method == HttpMethod.GET ? "" : " -X " + r.method.name()) + " " + Shell.sq(r.url));
         for (KeyValue h : CodeGenerator.headers(r)) {
             parts.add("-H " + Shell.sq(h.key + ": " + h.value));
+        }
+        if (r.auth != null && r.auth.type == AuthType.DIGEST) {
+            parts.add("--digest -u " + Shell.sq(r.auth.username + ":" + r.auth.password));
         }
         BodyModel b = r.body;
         switch (b.type) {

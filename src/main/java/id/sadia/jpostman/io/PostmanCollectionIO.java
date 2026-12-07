@@ -3,6 +3,7 @@ package id.sadia.jpostman.io;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.BodyModel;
 import id.sadia.jpostman.model.BodyType;
 import id.sadia.jpostman.model.CollectionNode;
@@ -36,6 +37,7 @@ public final class PostmanCollectionIO {
         CollectionNode col = CollectionNode.collection(info.path("name").asText("Imported collection"));
         col.description = description(info.path("description"));
         col.variables = variables(root.path("variable"));
+        col.auth = PostmanAuth.read(root.path("auth"), AuthType.NONE);
         readItems(root.path("item"), col);
         return col;
     }
@@ -45,6 +47,7 @@ public final class PostmanCollectionIO {
             if (it.has("item")) {
                 CollectionNode folder = CollectionNode.folder(it.path("name").asText("Folder"));
                 folder.description = description(it.path("description"));
+                folder.auth = PostmanAuth.read(it.path("auth"), AuthType.INHERIT);
                 readItems(it.path("item"), folder);
                 parent.children.add(folder);
             } else {
@@ -79,6 +82,7 @@ public final class PostmanCollectionIO {
         }
         r.headers = keyValues(rq.path("header"));
         r.body = readBody(rq.path("body"));
+        r.auth = PostmanAuth.read(rq.path("auth"), AuthType.INHERIT);
         return r;
     }
 
@@ -206,6 +210,10 @@ public final class PostmanCollectionIO {
         if (!col.variables.isEmpty()) {
             root.set("variable", writeKeyValues(col.variables));
         }
+        ObjectNode auth = PostmanAuth.write(col.auth);
+        if (auth != null) {
+            root.set("auth", auth);
+        }
         return root;
     }
 
@@ -221,6 +229,10 @@ public final class PostmanCollectionIO {
                     it.put("description", n.description);
                 }
                 it.set("item", writeItems(n.children));
+                ObjectNode auth = PostmanAuth.write(n.auth);
+                if (auth != null) {
+                    it.set("auth", auth);
+                }
             }
         }
         return arr;
@@ -229,6 +241,10 @@ public final class PostmanCollectionIO {
     static ObjectNode writeRequest(RequestModel r) {
         ObjectNode rq = Json.MAPPER.createObjectNode();
         rq.put("method", r.method.name());
+        ObjectNode auth = PostmanAuth.write(r.auth);
+        if (auth != null) {
+            rq.set("auth", auth);
+        }
         rq.set("header", writeKeyValues(r.headers));
         ObjectNode body = writeBody(r.body);
         if (body != null) {

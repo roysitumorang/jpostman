@@ -1,5 +1,6 @@
 package id.sadia.jpostman.codegen;
 
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.BodyModel;
 import id.sadia.jpostman.model.KeyValue;
 import id.sadia.jpostman.model.RequestModel;
@@ -24,7 +25,12 @@ public final class PythonGenerator implements CodeGenerator {
     @Override
     public String generate(RequestModel r) {
         BodyModel b = r.body;
-        StringBuilder sb = new StringBuilder("import requests\n\n");
+        boolean digest = r.auth != null && r.auth.type == AuthType.DIGEST;
+        StringBuilder sb = new StringBuilder("import requests\n");
+        if (digest) {
+            sb.append("from requests.auth import HTTPDigestAuth\n");
+        }
+        sb.append("\n");
         sb.append("url = ").append(dq(r.url)).append("\n");
         List<KeyValue> headers = CodeGenerator.headers(r);
         if (!headers.isEmpty()) {
@@ -71,7 +77,9 @@ public final class PythonGenerator implements CodeGenerator {
             }
         }
         sb.append("\nresponse = requests.request(").append(dq(r.method.name())).append(", url")
-                .append(headers.isEmpty() ? "" : ", headers=headers").append(args).append(")\n\n");
+                .append(headers.isEmpty() ? "" : ", headers=headers").append(args)
+                .append(digest ? ", auth=HTTPDigestAuth(" + dq(r.auth.username) + ", " + dq(r.auth.password) + ")" : "")
+                .append(")\n\n");
         sb.append("print(response.status_code)\n");
         sb.append("print(response.text)\n");
         return sb.toString();

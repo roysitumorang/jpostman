@@ -37,3 +37,5 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
   File menu or just paste a `curl …` command into the URL bar; "Copy as cURL" is on the tab menu.
 - Code snippets (`</>` next to Send): cURL, Java (HttpClient), Python (requests), JavaScript (fetch),
   Go (net/http) and Rust (reqwest), with variables resolved.
+- Auth: Basic, Bearer token, API key (header or query) and Digest (MD5/SHA-256, answers the 401
+  challenge automatically). Requests can inherit auth from their folder or collection.

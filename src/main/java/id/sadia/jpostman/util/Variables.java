@@ -1,5 +1,6 @@
 package id.sadia.jpostman.util;
 
+import id.sadia.jpostman.model.AuthModel;
 import id.sadia.jpostman.model.BodyModel;
 import id.sadia.jpostman.model.KeyValue;
 import id.sadia.jpostman.model.RequestModel;
@@ -87,6 +88,20 @@ public final class Variables {
         resolveAll(b.formData, vars);
         resolveAll(b.urlencoded, vars);
         return r;
+    }
+
+    /** A copy of {@code auth} with variables resolved in all fields. */
+    public static AuthModel resolveAuth(AuthModel auth, Map<String, String> vars) {
+        if (auth == null) {
+            return null;
+        }
+        AuthModel a = auth.copy();
+        a.username = resolve(a.username, vars);
+        a.password = resolve(a.password, vars);
+        a.token = resolve(a.token, vars);
+        a.keyName = resolve(a.keyName, vars);
+        a.keyValue = resolve(a.keyValue, vars);
+        return a;
     }
 
     private static void resolveAll(List<KeyValue> rows, Map<String, String> vars) {

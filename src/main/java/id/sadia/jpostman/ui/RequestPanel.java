@@ -1,6 +1,7 @@
 package id.sadia.jpostman.ui;
 
 import id.sadia.jpostman.AppContext;
+import id.sadia.jpostman.http.AuthApplier;
 import id.sadia.jpostman.http.HttpExecutor;
 import id.sadia.jpostman.io.CurlParser;
 import id.sadia.jpostman.model.HttpMethod;
@@ -49,6 +50,7 @@ public class RequestPanel extends JPanel {
     private final KeyValueTable paramsTable = new KeyValueTable("Key", "Value");
     private final KeyValueTable headersTable = new KeyValueTable("Header", "Value");
     private final BodyEditor bodyEditor = new BodyEditor();
+    private final AuthEditor authEditor = new AuthEditor(true);
     private final ResponseView responseView = new ResponseView();
     private final List<Runnable> changeListeners = new ArrayList<>();
 
@@ -79,6 +81,7 @@ public class RequestPanel extends JPanel {
         bar.add(actions, BorderLayout.EAST);
 
         requestTabs.addTab("Params", paramsTable);
+        requestTabs.addTab("Auth", authEditor);
         requestTabs.addTab("Headers", headersTable);
         requestTabs.addTab("Body", bodyEditor);
 
@@ -116,6 +119,7 @@ public class RequestPanel extends JPanel {
         paramsTable.onChange(this::paramsEdited);
         headersTable.onChange(this::fireChanged);
         bodyEditor.onChange(this::fireChanged);
+        authEditor.onChange(this::fireChanged);
         methodBox.addActionListener(e -> fireChanged());
     }
 
@@ -227,6 +231,7 @@ public class RequestPanel extends JPanel {
             paramsTable.setRows(m.params.isEmpty() ? UrlUtil.parseQuery(m.url) : m.params);
             headersTable.setRows(m.headers);
             bodyEditor.load(m.body);
+            authEditor.load(m.auth);
         } finally {
             syncing = false;
         }
@@ -246,6 +251,7 @@ public class RequestPanel extends JPanel {
         model.params = paramsTable.getRows();
         model.headers = headersTable.getRows();
         model.body = bodyEditor.getBody();
+        model.auth = authEditor.getAuth();
     }
 
     public void sendOrCancel() {
@@ -269,16 +275,18 @@ public class RequestPanel extends JPanel {
             ResponseModel r = resp;
             if (r == null) {
                 r = new ResponseModel();
-                r.error = ex == null ? "Unknown error" : "Request cancelled";
+                r.error = ex == null ? "Unknown error" : HttpExecutor.CANCELLED;
             }
             responseView.show(r);
             onResponse(edited, prepared, r);
         }));
     }
 
-    /** Turns the edited request into the request that is actually sent: resolves {{variables}}. */
+    /** Turns the edited request into the request that is actually sent: resolves {{variables}} and auth. */
     protected RequestModel prepare(RequestModel request) {
-        return Variables.resolveRequest(request, ctx.variablesFor(request));
+        Map<String, String> vars = ctx.variablesFor(request);
+        RequestModel resolved = Variables.resolveRequest(request, vars);
+        return AuthApplier.apply(resolved, Variables.resolveAuth(ctx.effectiveAuth(request), vars));
     }
 
     private String resolvedUrlTip() {
@@ -302,7 +310,7 @@ public class RequestPanel extends JPanel {
 
     /** Called on the EDT after a response (or error) arrives. */
     protected void onResponse(RequestModel edited, RequestModel sent, ResponseModel response) {
-        if (!response.isError() || !"Request cancelled".equals(response.error)) {
+        if (!response.isError() || !HttpExecutor.CANCELLED.equals(response.error)) {
             ctx.history().record(edited, response);
         }
     }

@@ -1,5 +1,6 @@
 package id.sadia.jpostman.codegen;
 
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.BodyType;
 import id.sadia.jpostman.model.KeyValue;
 import id.sadia.jpostman.model.RequestModel;
@@ -38,6 +39,14 @@ public interface CodeGenerator {
             out.removeIf(h -> h.key.equalsIgnoreCase("content-type"));
         }
         return out;
+    }
+
+    /** A comment for languages whose snippet does not implement Digest auth, or empty. */
+    static String digestNote(RequestModel r, String commentPrefix) {
+        return r.auth != null && r.auth.type == AuthType.DIGEST
+                ? commentPrefix + " Digest auth is not included: answer the server's WWW-Authenticate challenge"
+                + " (user " + r.auth.username + ").\n"
+                : "";
     }
 
     static String fileName(String path) {

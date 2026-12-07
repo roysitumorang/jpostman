@@ -25,6 +25,7 @@ public final class JavaScriptGenerator implements CodeGenerator {
     public String generate(RequestModel r) {
         BodyModel b = r.body;
         StringBuilder sb = new StringBuilder();
+        sb.append(CodeGenerator.digestNote(r, "//"));
         boolean needsFs = switch (b.type) {
             case BINARY -> true;
             case FORM_DATA -> KeyValue.active(b.formData).stream().anyMatch(kv -> kv.file);

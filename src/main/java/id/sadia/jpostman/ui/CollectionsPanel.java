@@ -3,6 +3,8 @@ package id.sadia.jpostman.ui;
 import id.sadia.jpostman.io.Importer;
 import id.sadia.jpostman.io.OpenApiExporter;
 import id.sadia.jpostman.io.PostmanCollectionIO;
+import id.sadia.jpostman.model.AuthModel;
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.CollectionNode;
 import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.store.CollectionStore;
@@ -194,6 +196,9 @@ public class CollectionsPanel extends JPanel {
             }
         }));
         menu.add(item("Edit description…", () -> editDescription(n)));
+        if (n.isContainer()) {
+            menu.add(item("Edit auth…", () -> editAuth(n)));
+        }
         if (n.kind == CollectionNode.Kind.COLLECTION) {
             menu.add(item("Edit variables…", () -> editVariables(n)));
             menu.addSeparator();
@@ -243,6 +248,17 @@ public class CollectionsPanel extends JPanel {
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Export failed: " + ex.getMessage(), "Export", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void editAuth(CollectionNode n) {
+        AuthEditor editor = new AuthEditor(n.kind == CollectionNode.Kind.FOLDER);
+        editor.load(n.auth == null ? new AuthModel(n.kind == CollectionNode.Kind.FOLDER ? AuthType.INHERIT : AuthType.NONE) : n.auth);
+        editor.setPreferredSize(new Dimension(520, 220));
+        if (JOptionPane.showConfirmDialog(this, editor, "Auth for " + n.name + " (requests set to inherit use it)",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
+            n.auth = editor.getAuth();
+            store.changed();
         }
     }
 

@@ -3,6 +3,8 @@ package id.sadia.jpostman.io;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import id.sadia.jpostman.model.AuthModel;
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.BodyType;
 import id.sadia.jpostman.model.CollectionNode;
 import id.sadia.jpostman.model.KeyValue;
@@ -49,6 +51,11 @@ public final class OpenApiExporter {
         }
         if (tags.isEmpty()) {
             root.remove("tags");
+        }
+        ObjectNode scheme = securityScheme(col.auth);
+        if (scheme != null) {
+            root.putObject("components").putObject("securitySchemes").set("auth", scheme);
+            root.putArray("security").addObject().putArray("auth");
         }
         return root;
     }
@@ -99,6 +106,28 @@ public final class OpenApiExporter {
             op.set("requestBody", body);
         }
         op.putObject("responses").putObject("200").put("description", "Successful response");
+    }
+
+    private static ObjectNode securityScheme(AuthModel auth) {
+        if (auth == null) {
+            return null;
+        }
+        ObjectNode s = Json.MAPPER.createObjectNode();
+        switch (auth.type) {
+            case BASIC, DIGEST, BEARER -> {
+                s.put("type", "http");
+                s.put("scheme", auth.type == AuthType.BASIC ? "basic" : auth.type == AuthType.DIGEST ? "digest" : "bearer");
+            }
+            case API_KEY -> {
+                s.put("type", "apiKey");
+                s.put("name", auth.keyName);
+                s.put("in", auth.keyIn == AuthModel.KeyLocation.QUERY ? "query" : "header");
+            }
+            default -> {
+                return null;
+            }
+        }
+        return s;
     }
 
     private static ObjectNode param(KeyValue kv, String in) {

@@ -1,6 +1,7 @@
 package id.sadia.jpostman.io;
 
 import id.sadia.jpostman.codegen.CurlGenerator;
+import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.BodyType;
 import id.sadia.jpostman.model.HttpMethod;
 import id.sadia.jpostman.model.RawLanguage;
@@ -43,7 +44,10 @@ class CurlParserTest {
         RequestModel u = CurlParser.parse("curl -u user:pass -d 'a=1&b=two%20words' https://x.io/login");
         assertEquals(BodyType.URLENCODED, u.body.type);
         assertEquals("two words", u.body.urlencoded.get(1).value);
-        assertEquals("Basic dXNlcjpwYXNz", u.headers.get(0).value);
+        assertEquals(AuthType.BASIC, u.auth.type);
+        assertEquals("user", u.auth.username);
+        assertEquals("pass", u.auth.password);
+        assertEquals(AuthType.DIGEST, CurlParser.parse("curl --digest -u a:b https://x.io").auth.type);
 
         RequestModel g = CurlParser.parse("curl -G https://x.io/s -d q=java");
         assertEquals(HttpMethod.GET, g.method);

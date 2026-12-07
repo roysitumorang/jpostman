@@ -77,7 +77,8 @@ public final class GoGenerator implements CodeGenerator {
             case NONE -> {
             }
         }
-        StringBuilder sb = new StringBuilder("package main\n\nimport (\n");
+        StringBuilder sb = new StringBuilder(CodeGenerator.digestNote(r, "//"));
+        sb.append("package main\n\nimport (\n");
         imports.forEach(i -> sb.append("\t\"").append(i).append("\"\n"));
         sb.append(")\n\nfunc main() {\n");
         sb.append(body);

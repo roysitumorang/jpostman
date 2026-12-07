@@ -36,6 +36,7 @@ public final class RustGenerator implements CodeGenerator {
             features.add("multipart");
         }
         StringBuilder sb = new StringBuilder();
+        sb.append(CodeGenerator.digestNote(r, "//"));
         sb.append("// Cargo.toml: reqwest = { version = \"").append(REQWEST_VERSION).append("\", features = [")
                 .append(String.join(", ", features.stream().map(f -> "\"" + f + "\"").toList())).append("] }\n");
         sb.append("use reqwest::blocking::Client;\nuse reqwest::Method;\n\n");
