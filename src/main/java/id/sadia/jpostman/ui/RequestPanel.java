@@ -38,7 +38,7 @@ public class RequestPanel extends JPanel {
     private final JTabbedPane requestTabs = new JTabbedPane();
     private final KeyValueTable paramsTable = new KeyValueTable("Key", "Value");
     private final KeyValueTable headersTable = new KeyValueTable("Header", "Value");
-    private final CodeEditor bodyEditor = new CodeEditor(CodeEditor.JSON, true);
+    private final BodyEditor bodyEditor = new BodyEditor();
     private final ResponseView responseView = new ResponseView();
     private final List<Runnable> changeListeners = new ArrayList<>();
 
@@ -166,7 +166,7 @@ public class RequestPanel extends JPanel {
             urlField.setText(m.url);
             paramsTable.setRows(m.params.isEmpty() ? UrlUtil.parseQuery(m.url) : m.params);
             headersTable.setRows(m.headers);
-            bodyEditor.setText(m.body);
+            bodyEditor.load(m.body);
         } finally {
             syncing = false;
         }
@@ -185,7 +185,7 @@ public class RequestPanel extends JPanel {
         model.url = urlField.getText().trim();
         model.params = paramsTable.getRows();
         model.headers = headersTable.getRows();
-        model.body = bodyEditor.getText();
+        model.body = bodyEditor.getBody();
     }
 
     public void sendOrCancel() {

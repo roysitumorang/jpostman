@@ -12,7 +12,7 @@ public class RequestModel {
     public String url = "";
     public List<KeyValue> params = new ArrayList<>();
     public List<KeyValue> headers = new ArrayList<>();
-    public String body = "";
+    public BodyModel body = new BodyModel();
 
     /** Deep copy that keeps the same id. */
     public RequestModel copy() {
@@ -23,7 +23,7 @@ public class RequestModel {
         r.url = url;
         r.params = KeyValue.copyAll(params);
         r.headers = KeyValue.copyAll(headers);
-        r.body = body;
+        r.body = body.copy();
         return r;
     }
 

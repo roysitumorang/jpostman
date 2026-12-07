@@ -16,3 +16,6 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
 
 - Request editor: method, URL, query params (kept in sync with the URL), headers and body.
 - `Ctrl+Enter` (`Cmd+Enter` on macOS) sends the current request.
+- Body types: raw (JSON, XML, text, HTML, JavaScript with highlighting and Beautify), multipart
+  form-data (text and file fields), `x-www-form-urlencoded` and binary file. A matching
+  `Content-Type` is added unless you set one yourself.

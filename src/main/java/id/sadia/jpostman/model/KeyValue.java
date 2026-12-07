@@ -1,5 +1,7 @@
 package id.sadia.jpostman.model;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +11,9 @@ public class KeyValue {
     public String key = "";
     public String value = "";
     public String description = "";
+    /** For multipart form fields: {@code value} is a file path. */
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+    public boolean file;
 
     public KeyValue() {
     }
@@ -22,6 +27,7 @@ public class KeyValue {
         KeyValue kv = new KeyValue(key, value);
         kv.enabled = enabled;
         kv.description = description;
+        kv.file = file;
         return kv;
     }
 

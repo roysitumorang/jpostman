@@ -5,6 +5,7 @@ import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.model.ResponseModel;
 import id.sadia.jpostman.util.UrlUtil;
 
+import java.io.IOException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -71,30 +72,29 @@ public class HttpExecutor {
         return new Call(raw, result);
     }
 
-    HttpRequest build(RequestModel req) {
+    HttpRequest build(RequestModel req) throws IOException {
         HttpRequest.Builder b = HttpRequest.newBuilder(UrlUtil.toUri(req.url))
                 .timeout(Duration.ofMinutes(5));
         boolean hasUserAgent = false;
+        boolean hasContentType = false;
         for (KeyValue h : KeyValue.active(req.headers)) {
             String name = h.key.trim();
             if (SKIPPED_HEADERS.contains(name.toLowerCase())) {
                 continue;
             }
             hasUserAgent |= name.equalsIgnoreCase("user-agent");
+            hasContentType |= name.equalsIgnoreCase("content-type");
             b.header(name, h.value == null ? "" : h.value);
         }
         if (!hasUserAgent) {
             b.header("User-Agent", USER_AGENT);
         }
-        b.method(req.method.name(), bodyPublisher(req));
-        return b.build();
-    }
-
-    private HttpRequest.BodyPublisher bodyPublisher(RequestModel req) {
-        if (req.body == null || req.body.isEmpty()) {
-            return HttpRequest.BodyPublishers.noBody();
+        BodyEncoder.Encoded body = BodyEncoder.encode(req.body);
+        if (!hasContentType && body.contentType() != null) {
+            b.header("Content-Type", body.contentType());
         }
-        return HttpRequest.BodyPublishers.ofString(req.body);
+        b.method(req.method.name(), body.publisher());
+        return b.build();
     }
 
     private static Map<String, List<String>> copyHeaders(Map<String, List<String>> in) {
