@@ -24,3 +24,5 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
   for the session and sent on later requests.
 - Tabs: open many requests at once (`Ctrl+T` new, `Ctrl+W` close, middle-click to close),
   rename/duplicate/close others from the tab menu. Open tabs are restored on the next start.
+- History: every sent request is listed in the sidebar by day (up to 500, filterable). Double-click
+  to reopen one in a new tab.

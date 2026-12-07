@@ -8,6 +8,8 @@ import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JSplitPane;
+import javax.swing.JTabbedPane;
 import javax.swing.KeyStroke;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -21,6 +23,7 @@ import java.nio.file.Path;
 public class MainFrame extends JFrame {
     protected final AppContext ctx;
     protected final RequestTabs tabs;
+    protected final JTabbedPane sidebar = new JTabbedPane();
 
     public MainFrame(AppContext ctx) {
         super("jpostman");
@@ -31,7 +34,11 @@ public class MainFrame extends JFrame {
         setSize(1280, 820);
         setLocationRelativeTo(null);
         setJMenuBar(buildMenuBar());
-        getContentPane().add(tabs, BorderLayout.CENTER);
+        sidebar.addTab("History", new HistoryPanel(ctx.history(), h -> tabs.open(h.request.duplicate())));
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, sidebar, tabs);
+        split.setDividerLocation(320);
+        split.setBorder(null);
+        getContentPane().add(split, BorderLayout.CENTER);
         tabs.restoreState(JsonFiles.read(tabsFile(), TabsState.class, new TabsState()));
         addWindowListener(new WindowAdapter() {
             @Override

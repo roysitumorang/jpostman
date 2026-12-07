@@ -1,6 +1,7 @@
 package id.sadia.jpostman;
 
 import id.sadia.jpostman.http.HttpExecutor;
+import id.sadia.jpostman.store.HistoryStore;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,6 +10,7 @@ import java.nio.file.Path;
 public class AppContext {
     private final Path dataDir;
     private final HttpExecutor executor = new HttpExecutor();
+    private final HistoryStore history;
 
     public AppContext() {
         this(defaultDataDir());
@@ -21,6 +23,7 @@ public class AppContext {
         } catch (Exception e) {
             System.err.println("Cannot create data directory " + dataDir + ": " + e.getMessage());
         }
+        this.history = new HistoryStore(dataDir.resolve("history.json"));
     }
 
     private static Path defaultDataDir() {
@@ -34,5 +37,9 @@ public class AppContext {
 
     public HttpExecutor executor() {
         return executor;
+    }
+
+    public HistoryStore history() {
+        return history;
     }
 }
