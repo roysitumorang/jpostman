@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** Auth tab: choose a scheme and fill in its credentials. */
+/// Auth tab: choose a scheme and fill in its credentials.
 public class AuthEditor extends JPanel {
     private final JComboBox<AuthType> typeBox;
     private final CardLayout cards = new CardLayout();

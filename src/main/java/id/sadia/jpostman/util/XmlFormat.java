@@ -13,12 +13,12 @@ import javax.xml.transform.stream.StreamResult;
 import java.io.StringReader;
 import java.io.StringWriter;
 
-/** Pretty-printing for XML text. */
+/// Pretty-printing for XML text.
 public final class XmlFormat {
     private XmlFormat() {
     }
 
-    /** Indents {@code xml} if it parses, otherwise returns it unchanged. */
+    /// Indents `xml` if it parses, otherwise returns it unchanged.
     public static String prettyOrSame(String xml) {
         if (xml == null || xml.isBlank()) {
             return xml;

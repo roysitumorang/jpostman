@@ -18,7 +18,7 @@ import java.util.Date;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-/** Read-only window showing a saved response example, with a button to open its request in a tab. */
+/// Read-only window showing a saved response example, with a button to open its request in a tab.
 public class ExampleDialog extends JDialog {
 
     public ExampleDialog(Window owner, String requestName, ResponseExample example, Consumer<RequestModel> opener) {

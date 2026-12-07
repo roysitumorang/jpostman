@@ -15,7 +15,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** {@code {{name}}} substitution, including a few dynamic variables such as {@code {{$guid}}}. */
+/// `{{name}}` substitution, including a few dynamic variables such as `{{$guid}}`.
 public final class Variables {
     private static final Pattern VAR = Pattern.compile("\\{\\{\\s*([^{}\\s]+)\\s*}}");
     private static final int MAX_DEPTH = 5;
@@ -23,7 +23,7 @@ public final class Variables {
     private Variables() {
     }
 
-    /** Replaces known variables; unknown ones are left as typed. Values may reference other variables. */
+    /// Replaces known variables; unknown ones are left as typed. Values may reference other variables.
     public static String resolve(String text, Map<String, String> vars) {
         if (text == null || !text.contains("{{")) {
             return text;
@@ -61,7 +61,7 @@ public final class Variables {
         };
     }
 
-    /** Names of variables used in {@code text} that are not defined (dynamic ones excluded). */
+    /// Names of variables used in `text` that are not defined (dynamic ones excluded).
     public static Set<String> unresolved(String text, Map<String, String> vars) {
         Set<String> out = new TreeSet<>();
         if (text == null) {
@@ -76,7 +76,7 @@ public final class Variables {
         return out;
     }
 
-    /** A copy of {@code req} with variables resolved in the URL, params, headers and body. */
+    /// A copy of `req` with variables resolved in the URL, params, headers and body.
     public static RequestModel resolveRequest(RequestModel req, Map<String, String> vars) {
         RequestModel r = req.copy();
         r.url = resolve(r.url, vars);
@@ -90,7 +90,7 @@ public final class Variables {
         return r;
     }
 
-    /** A copy of {@code auth} with variables resolved in all fields. */
+    /// A copy of `auth` with variables resolved in all fields.
     public static AuthModel resolveAuth(AuthModel auth, Map<String, String> vars) {
         if (auth == null) {
             return null;

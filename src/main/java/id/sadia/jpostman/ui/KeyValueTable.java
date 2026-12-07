@@ -21,11 +21,9 @@ import java.util.ArrayList;
 import java.util.EventObject;
 import java.util.List;
 
-/**
- * Editable table of {@link KeyValue} rows with an enable checkbox. A blank row is always kept at
- * the bottom so users can type a new entry directly. With {@code allowFiles}, a "File" column turns a
- * row's value into a file path picked from disk (used for multipart form-data).
- */
+/// Editable table of [KeyValue] rows with an enable checkbox. A blank row is always kept at
+/// the bottom so users can type a new entry directly. With `allowFiles`, a "File" column turns a
+/// row's value into a file path picked from disk (used for multipart form-data).
 public class KeyValueTable extends JPanel {
     private final Model model = new Model();
     private final JTable table;
@@ -111,7 +109,7 @@ public class KeyValueTable extends JPanel {
         listeners.add(r);
     }
 
-    /** Replaces the rows without firing change listeners. */
+    /// Replaces the rows without firing change listeners.
     public void setRows(List<KeyValue> rows) {
         if (table.isEditing()) {
             table.getCellEditor().cancelCellEditing();
@@ -127,7 +125,7 @@ public class KeyValueTable extends JPanel {
         }
     }
 
-    /** Non-blank rows (copies). */
+    /// Non-blank rows (copies).
     public List<KeyValue> getRows() {
         List<KeyValue> out = new ArrayList<>();
         for (KeyValue kv : model.rows) {

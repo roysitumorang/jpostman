@@ -11,7 +11,7 @@ import java.util.List;
 
 import static id.sadia.jpostman.codegen.Shell.rust;
 
-/** Rust using the blocking {@code reqwest} client. */
+/// Rust using the blocking `reqwest` client.
 public final class RustGenerator implements CodeGenerator {
     static final String REQWEST_VERSION = "0.13";
 

@@ -1,6 +1,6 @@
 package id.sadia.jpostman.model;
 
-/** Language of a raw body; decides the default Content-Type and highlighting. */
+/// Language of a raw body; decides the default Content-Type and highlighting.
 public enum RawLanguage {
     JSON("JSON", "application/json"),
     XML("XML", "application/xml"),

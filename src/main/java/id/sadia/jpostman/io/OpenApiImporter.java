@@ -20,7 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Builds a collection from an OpenAPI 3.x or Swagger 2.0 document (JSON or YAML tree). */
+/// Builds a collection from an OpenAPI 3.x or Swagger 2.0 document (JSON or YAML tree).
 public final class OpenApiImporter {
     private static final List<String> METHODS = List.of("get", "post", "put", "patch", "delete", "head", "options");
     private static final int MAX_DEPTH = 8;
@@ -79,7 +79,7 @@ public final class OpenApiImporter {
         return col;
     }
 
-    /** Maps the first supported security scheme to collection auth with {{variable}} placeholders. */
+    /// Maps the first supported security scheme to collection auth with {{variable}} placeholders.
     private AuthModel securityAuth() {
         JsonNode schemes = swagger2 ? root.path("securityDefinitions") : root.path("components").path("securitySchemes");
         Iterator<Map.Entry<String, JsonNode>> it = schemes.fields();
@@ -261,7 +261,7 @@ public final class OpenApiImporter {
         return "";
     }
 
-    /** Generates a sample value for a JSON schema. */
+    /// Generates a sample value for a JSON schema.
     JsonNode example(JsonNode schemaNode, int depth) {
         JsonNode s = deref(schemaNode);
         if (s.has("example")) {
@@ -335,7 +335,7 @@ public final class OpenApiImporter {
         }
     }
 
-    /** Follows a local {@code $ref} such as {@code #/components/schemas/Pet}. */
+    /// Follows a local `$ref` such as `#/components/schemas/Pet`.
     private JsonNode deref(JsonNode n) {
         JsonNode cur = n;
         for (int i = 0; i < 10 && cur.has("$ref"); i++) {

@@ -27,7 +27,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/** Body tab: picks the body type and edits the matching content. */
+/// Body tab: picks the body type and edits the matching content.
 public class BodyEditor extends JPanel {
     private final Map<BodyType, JRadioButton> typeButtons = new EnumMap<>(BodyType.class);
     private final JComboBox<RawLanguage> languageBox = new JComboBox<>(RawLanguage.values());

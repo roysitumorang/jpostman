@@ -12,7 +12,7 @@ import java.util.TreeSet;
 
 import static id.sadia.jpostman.codegen.Shell.dq;
 
-/** Go using {@code net/http}. */
+/// Go using `net/http`.
 public final class GoGenerator implements CodeGenerator {
     @Override
     public String name() {

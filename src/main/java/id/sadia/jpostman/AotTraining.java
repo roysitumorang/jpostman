@@ -17,12 +17,10 @@ import javax.swing.Timer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/**
- * Training run for the JDK's AOT cache (JEP 483/514). Started with {@code -Djpostman.aotTraining=true}
- * and {@code -XX:AOTCacheOutput=...}, it opens the main window with a throw-away data directory,
- * exercises the common code paths, and exits. The JVM then writes the cache, and later starts with
- * {@code -XX:AOTCache=...} load those classes already parsed and linked.
- */
+/// Training run for the JDK's AOT cache (JEP 483/514). Started with `-Djpostman.aotTraining=true`
+/// and `-XX:AOTCacheOutput=...`, it opens the main window with a throw-away data directory,
+/// exercises the common code paths, and exits. The JVM then writes the cache, and later starts with
+/// `-XX:AOTCache=...` load those classes already parsed and linked.
 final class AotTraining {
     private AotTraining() {
     }

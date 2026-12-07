@@ -9,7 +9,7 @@ import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 
 import static id.sadia.jpostman.codegen.Shell.dq;
 
-/** Java 11+ {@code java.net.http.HttpClient}. */
+/// Java 11+ `java.net.http.HttpClient`.
 public final class JavaGenerator implements CodeGenerator {
     @Override
     public String name() {

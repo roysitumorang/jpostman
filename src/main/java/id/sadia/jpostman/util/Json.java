@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
-/** Shared Jackson mapper and JSON helpers. */
+/// Shared Jackson mapper and JSON helpers.
 public final class Json {
     public static final ObjectMapper MAPPER = new ObjectMapper()
             .enable(SerializationFeature.INDENT_OUTPUT)
@@ -16,7 +16,7 @@ public final class Json {
     private Json() {
     }
 
-    /** Pretty-prints {@code text} if it is valid JSON, otherwise returns it unchanged. */
+    /// Pretty-prints `text` if it is valid JSON, otherwise returns it unchanged.
     public static String prettyOrSame(String text) {
         try {
             JsonNode node = MAPPER.readTree(text);

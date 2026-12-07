@@ -40,7 +40,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/** The main application window. */
+/// The main application window.
 public class MainFrame extends JFrame {
     protected final AppContext ctx;
     protected final RequestTabs tabs;
@@ -79,12 +79,12 @@ public class MainFrame extends JFrame {
         return ctx.dataDir().resolve("tabs.json");
     }
 
-    /** Persists state; called once when the window closes. */
+    /// Persists state; called once when the window closes.
     protected void onExit() {
         JsonFiles.write(tabsFile(), tabs.saveState());
     }
 
-    /** Saves {@code panel}'s request to its collection, or asks where to save it. */
+    /// Saves `panel`'s request to its collection, or asks where to save it.
     public void save(RequestPanel panel) {
         RequestModel m = panel.getModel();
         if (!ctx.collections().updateRequest(m)) {
@@ -172,7 +172,7 @@ public class MainFrame extends JFrame {
         return current.isDark() ? "Light theme" : "Dark theme";
     }
 
-    /** Switches the theme for the whole app and remembers it. */
+    /// Switches the theme for the whole app and remembers it.
     public void setTheme(AppTheme theme) {
         ThemeManager.apply(theme);
         themeItems.get(theme).setSelected(true);

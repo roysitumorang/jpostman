@@ -1,21 +1,21 @@
 package id.sadia.jpostman.codegen;
 
-/** Quoting helpers for generated code. */
+/// Quoting helpers for generated code.
 public final class Shell {
     private Shell() {
     }
 
-    /** POSIX single-quoted string. */
+    /// POSIX single-quoted string.
     public static String sq(String s) {
         return "'" + (s == null ? "" : s.replace("'", "'\\''")) + "'";
     }
 
-    /** Double-quoted string literal with C-style escapes (Java, JS, Go, Python). */
+    /// Double-quoted string literal with C-style escapes (Java, JS, Go, Python).
     public static String dq(String s) {
         return dq(s, false);
     }
 
-    /** Rust string literal (uses {@code \\u{..}} for control characters). */
+    /// Rust string literal (uses `\\u{..}` for control characters).
     public static String rust(String s) {
         return dq(s, true);
     }

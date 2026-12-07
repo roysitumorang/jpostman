@@ -2,7 +2,7 @@ package id.sadia.jpostman.codegen;
 
 import java.util.List;
 
-/** All available snippet generators, in menu order. */
+/// All available snippet generators, in menu order.
 public final class CodeGenerators {
     private static final List<CodeGenerator> ALL = List.of(
             new CurlGenerator(),

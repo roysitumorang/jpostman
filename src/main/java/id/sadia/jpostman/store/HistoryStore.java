@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/** Newest-first list of sent requests, capped and saved to {@code history.json}. */
+/// Newest-first list of sent requests, capped and saved to `history.json`.
 public class HistoryStore {
     public static final int MAX_ENTRIES = 500;
 

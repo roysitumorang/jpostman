@@ -4,7 +4,7 @@ import id.sadia.jpostman.model.HttpMethod;
 
 import java.awt.Color;
 
-/** Colors used to tag HTTP methods in lists and trees. */
+/// Colors used to tag HTTP methods in lists and trees.
 public final class MethodStyle {
     private MethodStyle() {
     }
@@ -24,7 +24,7 @@ public final class MethodStyle {
         return String.format("#%06X", color(m).getRGB() & 0xFFFFFF);
     }
 
-    /** HTML snippet such as a colored, bold "GET". */
+    /// HTML snippet such as a colored, bold "GET".
     public static String badge(HttpMethod m) {
         String short_ = m == HttpMethod.DELETE ? "DEL" : m == HttpMethod.OPTIONS ? "OPT" : m.name();
         return "<b><font color='" + hex(m) + "'>" + short_ + "</font></b>";

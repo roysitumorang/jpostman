@@ -32,7 +32,7 @@ import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 
-/** Response viewer: status line, body (pretty/raw/preview), headers and cookies. */
+/// Response viewer: status line, body (pretty/raw/preview), headers and cookies.
 public class ResponseView extends JPanel {
     private static final String EMPTY = "empty";
     private static final String RESULT = "result";
@@ -62,7 +62,7 @@ public class ResponseView extends JPanel {
     private final DefaultTableModel cookiesModel = readOnlyModel("Name", "Value", "Domain", "Path", "Expires", "HttpOnly", "Secure");
 
     private final JToggleButton wrapBtn = new JToggleButton("Wrap lines", true);
-    /** Wrapping a very large body makes scrolling slow, so it starts unwrapped above this size. */
+    /// Wrapping a very large body makes scrolling slow, so it starts unwrapped above this size.
     private static final int AUTO_WRAP_LIMIT = 2 * 1024 * 1024;
     private final JButton saveExample = new JButton("Save response");
     private Runnable saveExampleAction;
@@ -162,13 +162,13 @@ public class ResponseView extends JPanel {
         return t;
     }
 
-    /** Shows a "Save response" button that runs {@code action} for the response on screen. */
+    /// Shows a "Save response" button that runs `action` for the response on screen.
     public void setSaveExampleAction(Runnable action) {
         saveExampleAction = action;
         saveExample.setVisible(action != null);
     }
 
-    /** Briefly confirms on the "Save response" button that the response was saved. */
+    /// Briefly confirms on the "Save response" button that the response was saved.
     public void flashSaved() {
         saveExample.setText("Saved");
         saveExample.setEnabled(false);

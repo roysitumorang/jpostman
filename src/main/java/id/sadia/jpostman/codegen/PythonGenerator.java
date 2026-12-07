@@ -10,7 +10,7 @@ import java.util.List;
 
 import static id.sadia.jpostman.codegen.Shell.dq;
 
-/** Python using the {@code requests} library. */
+/// Python using the `requests` library.
 public final class PythonGenerator implements CodeGenerator {
     @Override
     public String name() {

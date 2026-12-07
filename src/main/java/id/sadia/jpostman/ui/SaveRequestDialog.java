@@ -22,7 +22,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Window;
 
-/** Asks for a request name and a collection or folder to save it in. */
+/// Asks for a request name and a collection or folder to save it in.
 public final class SaveRequestDialog {
     public record Result(CollectionNode target, String name) {
     }

@@ -1,10 +1,10 @@
 package id.sadia.jpostman.model;
 
-/** HTTP methods supported by the request editor. */
+/// HTTP methods supported by the request editor.
 public enum HttpMethod {
     GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS;
 
-    /** Whether requests with this method normally carry a body. */
+    /// Whether requests with this method normally carry a body.
     public boolean allowsBody() {
         return this != GET && this != HEAD;
     }

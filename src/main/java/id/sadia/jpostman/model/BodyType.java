@@ -1,6 +1,6 @@
 package id.sadia.jpostman.model;
 
-/** Kinds of request body. */
+/// Kinds of request body.
 public enum BodyType {
     NONE("none"),
     FORM_DATA("form-data"),

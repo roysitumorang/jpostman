@@ -15,7 +15,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Application-wide services shared by all windows and panels. */
+/// Application-wide services shared by all windows and panels.
 public class AppContext {
     private final Path dataDir;
     private final HttpExecutor executor = new HttpExecutor();
@@ -70,10 +70,8 @@ public class AppContext {
         return settings;
     }
 
-    /**
-     * The auth that applies to {@code request}: its own, or (for "inherit") the nearest folder or
-     * collection that sets one. Returns a NONE auth if nothing applies.
-     */
+    /// The auth that applies to `request`: its own, or (for "inherit") the nearest folder or
+    /// collection that sets one. Returns a NONE auth if nothing applies.
     public AuthModel effectiveAuth(RequestModel request) {
         AuthModel own = request.auth;
         if (own != null && own.type != AuthType.INHERIT) {
@@ -90,10 +88,8 @@ public class AppContext {
         return new AuthModel(AuthType.NONE);
     }
 
-    /**
-     * Variables visible to {@code request}: globals, then its collection's variables, then the
-     * active environment (later scopes override earlier ones).
-     */
+    /// Variables visible to `request`: globals, then its collection's variables, then the
+    /// active environment (later scopes override earlier ones).
     public Map<String, String> variablesFor(RequestModel request) {
         Map<String, String> vars = new LinkedHashMap<>(EnvironmentStore.toMap(environments.globals()));
         collections.findRequest(request.id)

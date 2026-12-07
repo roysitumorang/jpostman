@@ -2,7 +2,7 @@ package id.sadia.jpostman.http;
 
 import java.util.Map;
 
-/** Reason phrases for common status codes (java.net.http does not expose them). */
+/// Reason phrases for common status codes (java.net.http does not expose them).
 public final class HttpStatus {
     private static final Map<Integer, String> REASONS = Map.ofEntries(
             Map.entry(100, "Continue"), Map.entry(101, "Switching Protocols"),

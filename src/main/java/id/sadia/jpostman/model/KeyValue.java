@@ -5,13 +5,13 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A toggleable key/value pair used for query params, headers and form fields. */
+/// A toggleable key/value pair used for query params, headers and form fields.
 public class KeyValue {
     public boolean enabled = true;
     public String key = "";
     public String value = "";
     public String description = "";
-    /** For multipart form fields: {@code value} is a file path. */
+    /// For multipart form fields: `value` is a file path.
     @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public boolean file;
 
@@ -45,7 +45,7 @@ public class KeyValue {
         return out;
     }
 
-    /** Enabled rows with a non-empty key. */
+    /// Enabled rows with a non-empty key.
     public static List<KeyValue> active(List<KeyValue> list) {
         List<KeyValue> out = new ArrayList<>();
         if (list != null) {

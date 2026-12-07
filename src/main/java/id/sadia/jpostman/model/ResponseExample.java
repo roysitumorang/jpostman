@@ -5,16 +5,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * A response saved under a request in a collection (an "example"), together with the request as it
- * was when the response came back. Exported to Postman as an entry of the item's {@code response} array.
- */
+/// A response saved under a request in a collection (an "example"), together with the request as it
+/// was when the response came back. Exported to Postman as an entry of the item's `response` array.
 public class ResponseExample {
     public String id = UUID.randomUUID().toString();
     public String name = "";
-    /** When it was saved, in epoch milliseconds (0 when imported). */
+    /// When it was saved, in epoch milliseconds (0 when imported).
     public long savedAt;
-    /** The request as edited, with {{variables}} unresolved (Postman's {@code originalRequest}). */
+    /// The request as edited, with {{variables}} unresolved (Postman's `originalRequest`).
     public RequestModel request;
     public int status;
     public String statusText = "";
@@ -22,7 +20,7 @@ public class ResponseExample {
     public String body = "";
     public long timeMillis;
 
-    /** Builds an example from a response; {@code request} is copied. */
+    /// Builds an example from a response; `request` is copied.
     public static ResponseExample of(RequestModel request, ResponseModel response) {
         ResponseExample ex = new ResponseExample();
         ex.request = request == null ? null : request.copy();
@@ -40,7 +38,7 @@ public class ResponseExample {
         return ex;
     }
 
-    /** The example as a response the response viewer can show. */
+    /// The example as a response the response viewer can show.
     public ResponseModel toResponse() {
         ResponseModel r = new ResponseModel();
         r.status = status;
@@ -54,7 +52,7 @@ public class ResponseExample {
         return r;
     }
 
-    /** Deep copy with a fresh id. */
+    /// Deep copy with a fresh id.
     public ResponseExample duplicate() {
         ResponseExample ex = new ResponseExample();
         ex.name = name;

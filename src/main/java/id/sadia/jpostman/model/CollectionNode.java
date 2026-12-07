@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** A node in the collections tree: a collection, a folder, or a saved request. */
+/// A node in the collections tree: a collection, a folder, or a saved request.
 public class CollectionNode {
     public enum Kind { COLLECTION, FOLDER, REQUEST }
 
@@ -12,15 +12,15 @@ public class CollectionNode {
     public Kind kind = Kind.FOLDER;
     public String name = "";
     public String description = "";
-    /** Children of a collection or folder. */
+    /// Children of a collection or folder.
     public List<CollectionNode> children = new ArrayList<>();
-    /** Collection variables (only used on {@link Kind#COLLECTION} nodes). */
+    /// Collection variables (only used on [Kind#COLLECTION] nodes).
     public List<KeyValue> variables = new ArrayList<>();
-    /** Auth for requests inside a collection or folder that inherit it. */
+    /// Auth for requests inside a collection or folder that inherit it.
     public AuthModel auth;
-    /** Set only for {@link Kind#REQUEST}. */
+    /// Set only for [Kind#REQUEST].
     public RequestModel request;
-    /** Saved responses of a {@link Kind#REQUEST}, oldest first. */
+    /// Saved responses of a [Kind#REQUEST], oldest first.
     public List<ResponseExample> examples = new ArrayList<>();
 
     public static CollectionNode collection(String name) {
@@ -50,7 +50,7 @@ public class CollectionNode {
         return kind != Kind.REQUEST;
     }
 
-    /** Deep copy with fresh ids (requests get fresh ids too). */
+    /// Deep copy with fresh ids (requests get fresh ids too).
     public CollectionNode duplicate() {
         CollectionNode n = new CollectionNode();
         n.kind = kind;

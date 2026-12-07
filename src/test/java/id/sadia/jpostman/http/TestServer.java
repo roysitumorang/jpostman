@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 
-/** Tiny local server that echoes the request back as text. */
+/// Tiny local server that echoes the request back as text.
 final class TestServer implements AutoCloseable {
     final HttpServer server;
     volatile String lastBody;
@@ -26,7 +26,7 @@ final class TestServer implements AutoCloseable {
         return "http://127.0.0.1:" + server.getAddress().getPort() + path;
     }
 
-    /** Answers after {@code ?ms=} milliseconds (default 5000). */
+    /// Answers after `?ms=` milliseconds (default 5000).
     private void slow(HttpExchange ex) throws IOException {
         String q = ex.getRequestURI().getQuery();
         long ms = q != null && q.startsWith("ms=") ? Long.parseLong(q.substring(3)) : 5000;

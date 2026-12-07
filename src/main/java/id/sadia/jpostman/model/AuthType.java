@@ -1,6 +1,6 @@
 package id.sadia.jpostman.model;
 
-/** Supported authorization schemes. */
+/// Supported authorization schemes.
 public enum AuthType {
     INHERIT("Inherit from parent"),
     NONE("No auth"),

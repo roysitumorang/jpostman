@@ -11,7 +11,7 @@ import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Generates a cURL command for a (resolved) request. */
+/// Generates a cURL command for a (resolved) request.
 public final class CurlGenerator implements CodeGenerator {
     @Override
     public String name() {

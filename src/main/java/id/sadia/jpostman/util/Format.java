@@ -1,6 +1,6 @@
 package id.sadia.jpostman.util;
 
-/** Human-readable formatting helpers. */
+/// Human-readable formatting helpers.
 public final class Format {
     private Format() {
     }

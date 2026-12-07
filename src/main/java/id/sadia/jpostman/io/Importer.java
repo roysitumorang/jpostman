@@ -12,14 +12,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Detects the format of an imported file and adds its content to the app. */
+/// Detects the format of an imported file and adds its content to the app.
 public final class Importer {
     private static final ObjectMapper YAML = new YAMLMapper();
 
     private Importer() {
     }
 
-    /** Imports a Postman collection, Postman environment or OpenAPI/Swagger file. Returns a summary. */
+    /// Imports a Postman collection, Postman environment or OpenAPI/Swagger file. Returns a summary.
     public static String importFile(Path file, AppContext ctx) throws IOException {
         return importText(Files.readString(file), ctx);
     }
@@ -56,7 +56,7 @@ public final class Importer {
         Files.writeString(file, Json.MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(node));
     }
 
-    /** Writes YAML when the file name ends in .yaml/.yml, JSON otherwise. */
+    /// Writes YAML when the file name ends in .yaml/.yml, JSON otherwise.
     public static void writeJsonOrYaml(Path file, JsonNode node) throws IOException {
         String name = file.getFileName().toString().toLowerCase();
         if (name.endsWith(".yaml") || name.endsWith(".yml")) {
