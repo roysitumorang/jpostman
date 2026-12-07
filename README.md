@@ -7,7 +7,7 @@ for the look and feel and [RSyntaxTextArea](https://bobbylight.github.io/RSyntax
 
 ```sh
 mvn package
-java -jar target/jpostman-0.1.0-SNAPSHOT-all.jar
+java -jar target/jpostman-*-all.jar
 ```
 
 ### Faster startup
@@ -19,8 +19,8 @@ training run: a window opens and closes by itself and writes `target/jpostman.ao
 Later starts reuse it. To do it by hand:
 
 ```sh
-java -XX:+UseCompactObjectHeaders -XX:AOTCacheOutput=target/jpostman.aot -Djpostman.aotTraining=true -jar target/jpostman-0.1.0-SNAPSHOT-all.jar
-java -XX:+UseCompactObjectHeaders -XX:AOTCache=target/jpostman.aot -jar target/jpostman-0.1.0-SNAPSHOT-all.jar
+java -XX:+UseCompactObjectHeaders -XX:AOTCacheOutput=target/jpostman.aot -Djpostman.aotTraining=true -jar target/jpostman-*-all.jar
+java -XX:+UseCompactObjectHeaders -XX:AOTCache=target/jpostman.aot -jar target/jpostman-*-all.jar
 ```
 
 The cache only works with the same JDK and the same jar, so rebuild it after updating either.
@@ -68,3 +68,14 @@ Requires JDK 25 or newer. App data is stored in `~/.jpostman` (override with `-D
   auth and example cURL commands.
 - Themes: Light, Dark, macOS Light and macOS Dark (View → Theme, the toolbar button, or
   `Ctrl+Shift+L`). Code editors switch color schemes too, and the choice is remembered.
+
+## Versioning
+
+JPostman uses [semantic versioning](https://semver.org) (`MAJOR.MINOR.PATCH`): bug fixes bump
+PATCH, new features bump MINOR, and breaking changes (such as a new `collections.json` format)
+bump MAJOR. While the version is `0.x`, a MINOR bump can still break things.
+
+- `dev` is where work lands, with `-SNAPSHOT` versions such as `0.2.0-SNAPSHOT`.
+- `main` only gets releases. Each release is tagged `vX.Y.Z` on `main`, and its notes come from
+  [CHANGELOG.md](CHANGELOG.md).
+- Help → About shows the version, commit and build time of the running build.

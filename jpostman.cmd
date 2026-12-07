@@ -5,9 +5,10 @@ rem that writes target\jpostman.aot; later starts load classes from it.
 rem -XX:+UseCompactObjectHeaders (JEP 519) shrinks object headers; the cache needs the same flag.
 setlocal
 cd /d "%~dp0"
-set "JAR=target\jpostman-0.1.0-SNAPSHOT-all.jar"
+set "JAR="
+for %%f in (target\jpostman-*-all.jar) do set "JAR=%%f"
 set "AOT=target\jpostman.aot"
-if not exist "%JAR%" (
+if not defined JAR (
   echo Build first: mvn package
   exit /b 1
 )

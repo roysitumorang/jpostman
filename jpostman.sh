@@ -5,9 +5,9 @@
 # -XX:+UseCompactObjectHeaders (JEP 519) shrinks every object header from 12 to 8 bytes; the
 # cache must be created with the same flag, so both commands use it.
 cd "$(dirname "$0")" || exit 1
-JAR=target/jpostman-0.1.0-SNAPSHOT-all.jar
+JAR=$(ls target/jpostman-*-all.jar 2>/dev/null | head -n 1)
 AOT=target/jpostman.aot
-if [ ! -f "$JAR" ]; then
+if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
   echo "Build first: mvn package" >&2
   exit 1
 fi
