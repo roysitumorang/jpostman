@@ -157,7 +157,7 @@ public class RequestTabs extends JTabbedPane {
         menu.add(item("Rename…", () -> rename(i)));
         menu.add(item("Duplicate", () -> open(panelAt(i).getModel().duplicate())));
         menu.add(item("Copy as cURL", () -> Toolkit.getDefaultToolkit().getSystemClipboard()
-                .setContents(new StringSelection(CurlGenerator.generate(panelAt(i).resolvedRequest())), null)));
+                .setContents(new StringSelection(CurlGenerator.command(panelAt(i).resolvedRequest())), null)));
         menu.addSeparator();
         menu.add(item("Close", () -> closeTab(i)));
         menu.add(item("Close others", () -> closeOthers(i)));

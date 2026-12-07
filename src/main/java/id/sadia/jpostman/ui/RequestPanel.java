@@ -24,6 +24,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.BorderLayout;
+import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
@@ -69,7 +70,13 @@ public class RequestPanel extends JPanel {
         bar.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         bar.add(methodBox, BorderLayout.WEST);
         bar.add(urlField, BorderLayout.CENTER);
-        bar.add(sendButton, BorderLayout.EAST);
+        JButton codeButton = new JButton("</>");
+        codeButton.setToolTipText("Code snippet");
+        codeButton.addActionListener(e -> showCode());
+        JPanel actions = new JPanel(new GridLayout(1, 2, 6, 0));
+        actions.add(sendButton);
+        actions.add(codeButton);
+        bar.add(actions, BorderLayout.EAST);
 
         requestTabs.addTab("Params", paramsTable);
         requestTabs.addTab("Headers", headersTable);
@@ -190,6 +197,10 @@ public class RequestPanel extends JPanel {
         } catch (IllegalArgumentException e) {
             // Not a complete command yet; leave the text as typed.
         }
+    }
+
+    private void showCode() {
+        new CodeSnippetDialog(SwingUtilities.getWindowAncestor(this), resolvedRequest()).setVisible(true);
     }
 
     /** The current request with variables resolved, as it would be sent. */

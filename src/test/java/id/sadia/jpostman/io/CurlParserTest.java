@@ -53,7 +53,7 @@ class CurlParserTest {
     @Test
     void generatorRoundTrips() {
         RequestModel r = CurlParser.parse("curl -X PUT 'https://x.io/a' -H 'A: it'\\''s' --data-raw '{\"k\":\"v\"}' -H 'Content-Type: application/json'");
-        String cmd = CurlGenerator.generate(r);
+        String cmd = CurlGenerator.command(r);
         RequestModel back = CurlParser.parse(cmd);
         assertEquals(r.method, back.method);
         assertEquals(r.url, back.url);

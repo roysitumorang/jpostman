@@ -10,8 +10,17 @@ public final class Shell {
         return "'" + (s == null ? "" : s.replace("'", "'\\''")) + "'";
     }
 
-    /** Double-quoted string literal with C-style escapes (Java, JS, Go, Rust, Python). */
+    /** Double-quoted string literal with C-style escapes (Java, JS, Go, Python). */
     public static String dq(String s) {
+        return dq(s, false);
+    }
+
+    /** Rust string literal (uses {@code \\u{..}} for control characters). */
+    public static String rust(String s) {
+        return dq(s, true);
+    }
+
+    private static String dq(String s, boolean rust) {
         if (s == null) {
             return "\"\"";
         }
@@ -25,7 +34,7 @@ public final class Shell {
                 case '\t' -> sb.append("\\t");
                 default -> {
                     if (c < 0x20) {
-                        sb.append(String.format("\\u%04x", (int) c));
+                        sb.append(rust ? String.format("\\u{%x}", (int) c) : String.format("\\u%04x", (int) c));
                     } else {
                         sb.append(c);
                     }

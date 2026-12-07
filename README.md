@@ -35,3 +35,5 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
   OpenAPI 3 / Swagger 2 (JSON or YAML). Export a collection as Postman or OpenAPI (YAML or JSON)
   from its context menu, and environments from File → Export environment…. Import cURL from the
   File menu or just paste a `curl …` command into the URL bar; "Copy as cURL" is on the tab menu.
+- Code snippets (`</>` next to Send): cURL, Java (HttpClient), Python (requests), JavaScript (fetch),
+  Go (net/http) and Rust (reqwest), with variables resolved.
