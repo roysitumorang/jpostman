@@ -31,6 +31,7 @@ import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /** Editor for one request (method, URL, params, headers, body) plus its response. */
@@ -60,9 +61,10 @@ public class RequestPanel extends JPanel {
     private boolean syncing;
 
     public RequestPanel(AppContext ctx, RequestModel model) {
+        // Java 25 flexible constructor body: check and store the arguments before JPanel's constructor runs.
+        this.ctx = Objects.requireNonNull(ctx, "ctx");
+        this.model = Objects.requireNonNull(model, "model");
         super(new BorderLayout());
-        this.ctx = ctx;
-        this.model = model;
 
         urlField.putClientProperty("JTextField.placeholderText", "Enter a URL, e.g. https://httpbin.org/get");
         urlField.setToolTipText("");

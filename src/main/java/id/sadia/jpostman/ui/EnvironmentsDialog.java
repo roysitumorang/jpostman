@@ -20,6 +20,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Window;
+import java.util.Objects;
 
 /** Manage environments and global variables. */
 public class EnvironmentsDialog extends JDialog {
@@ -51,8 +52,8 @@ public class EnvironmentsDialog extends JDialog {
     }
 
     public EnvironmentsDialog(Window owner, EnvironmentStore store) {
+        this.store = Objects.requireNonNull(store, "store");
         super(owner, "Environments", ModalityType.APPLICATION_MODAL);
-        this.store = store;
 
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         list.addListSelectionListener(e -> {

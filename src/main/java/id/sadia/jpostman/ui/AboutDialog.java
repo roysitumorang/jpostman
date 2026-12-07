@@ -26,11 +26,13 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.URI;
+import java.util.Objects;
 
 /** Help > About: app name, version, build commit and time, and a link to the repository. */
 public class AboutDialog extends JDialog {
 
     public AboutDialog(Window owner, BuildInfo info) {
+        Objects.requireNonNull(info, "info");
         super(owner, "About " + BuildInfo.NAME, ModalityType.APPLICATION_MODAL);
 
         JLabel name = new JLabel(BuildInfo.NAME);
