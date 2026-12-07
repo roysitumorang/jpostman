@@ -61,8 +61,40 @@
     </dependencies>
 
     <build>
+        <!-- Only jpostman-build-time.properties lives here; ${jpostman.buildTime} is filled in at build time. -->
+        <resources>
+            <resource>
+                <directory>src/main/resources-filtered</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
         <plugins>
-            <!-- Writes the commit hash and build time to jpostman-build.properties for Help > About. -->
+            <!--
+              Records the real build time for Help > About. The git-commit-id plugin's git.build.time
+              follows project.build.outputTimestamp (fixed for reproducible builds, e.g. 1980-01-01),
+              so it isn't used for the build time.
+            -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.1</version>
+                <executions>
+                    <execution>
+                        <id>build-time</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>timestamp-property</goal>
+                        </goals>
+                        <configuration>
+                            <name>jpostman.buildTime</name>
+                            <pattern>yyyy-MM-dd'T'HH:mm:ssXXX</pattern>
+                            <timeZone>UTC</timeZone>
+                            <locale>en</locale>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Writes the commit hash to jpostman-build.properties for Help > About. -->
             <plugin>
                 <groupId>io.github.git-commit-id</groupId>
                 <artifactId>git-commit-id-maven-plugin</artifactId>
@@ -87,7 +119,6 @@
                     <includeOnlyProperties>
                         <includeOnlyProperty>^git.commit.id$</includeOnlyProperty>
                         <includeOnlyProperty>^git.commit.id.abbrev$</includeOnlyProperty>
-                        <includeOnlyProperty>^git.build.time$</includeOnlyProperty>
                         <includeOnlyProperty>^git.build.version$</includeOnlyProperty>
                         <includeOnlyProperty>^git.dirty$</includeOnlyProperty>
                     </includeOnlyProperties>

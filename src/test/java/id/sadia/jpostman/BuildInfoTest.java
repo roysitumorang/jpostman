@@ -18,7 +18,7 @@ class BuildInfoTest {
             Properties p = new Properties();
             p.setProperty("git.commit.id", "abc123def456");
             p.setProperty("git.commit.id.abbrev", "abc123d");
-            p.setProperty("git.build.time", "2026-12-07T09:40:44Z");
+            p.setProperty("build.time", "2026-12-07T09:40:44Z");
             p.setProperty("git.dirty", "true");
             BuildInfo info = BuildInfo.of(p);
             assertEquals("abc123def456", info.commit());
@@ -43,5 +43,8 @@ class BuildInfoTest {
         // mvn generates it before tests run; a build from a tree without .git leaves it out.
         BuildInfo info = BuildInfo.load();
         assertFalse(info.buildTime().equals("unknown"));
+        assertFalse(info.buildTime().contains("$"), "build time was not filtered: " + info.buildTime());
+        // Must be the real build time, not a fixed reproducible-build timestamp such as 1980-01-01.
+        assertTrue(info.buildTime().compareTo("2026") >= 0, info.buildTime());
     }
 }
