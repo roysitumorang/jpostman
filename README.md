@@ -39,3 +39,6 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
   Go (net/http) and Rust (reqwest), with variables resolved.
 - Auth: Basic, Bearer token, API key (header or query) and Digest (MD5/SHA-256, answers the 401
   challenge automatically). Requests can inherit auth from their folder or collection.
+- API docs: right-click a collection → "Generate API docs…" to write a self-contained HTML page
+  (sidebar, filter, light/dark) or Markdown (`.md`) with descriptions, params, headers, bodies,
+  auth and example cURL commands.

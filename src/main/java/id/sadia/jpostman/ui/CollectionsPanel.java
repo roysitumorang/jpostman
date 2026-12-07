@@ -1,5 +1,6 @@
 package id.sadia.jpostman.ui;
 
+import id.sadia.jpostman.docs.ApiDocGenerator;
 import id.sadia.jpostman.io.Importer;
 import id.sadia.jpostman.io.OpenApiExporter;
 import id.sadia.jpostman.io.PostmanCollectionIO;
@@ -32,12 +33,14 @@ import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
+import java.nio.file.Files;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.Locale;
@@ -204,6 +207,7 @@ public class CollectionsPanel extends JPanel {
             menu.addSeparator();
             menu.add(item("Export as Postman collection…", () -> export(n, false)));
             menu.add(item("Export as OpenAPI…", () -> export(n, true)));
+            menu.add(item("Generate API docs…", () -> generateDocs(n)));
         }
         menu.add(item("Duplicate", () -> store.duplicate(n)));
         menu.addSeparator();
@@ -248,6 +252,28 @@ public class CollectionsPanel extends JPanel {
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Export failed: " + ex.getMessage(), "Export", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void generateDocs(CollectionNode n) {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Save API docs (.html or .md)");
+        chooser.setSelectedFile(new File(n.name.replaceAll("[^A-Za-z0-9._-]+", "_") + "-api-docs.html"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File file = chooser.getSelectedFile();
+        boolean markdown = file.getName().toLowerCase().endsWith(".md");
+        try {
+            Files.writeString(file.toPath(), markdown ? ApiDocGenerator.markdown(n) : ApiDocGenerator.html(n));
+            if (!markdown && Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)
+                    && JOptionPane.showConfirmDialog(this, "Docs saved. Open them in your browser?", "API docs",
+                    JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                Desktop.getDesktop().browse(file.toURI());
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Could not generate docs: " + ex.getMessage(), "API docs",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 

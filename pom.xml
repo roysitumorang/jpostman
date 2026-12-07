@@ -17,6 +17,7 @@
         <flatlaf.version>3.8</flatlaf.version>
         <rsyntaxtextarea.version>4.0.2</rsyntaxtextarea.version>
         <jackson.version>2.23.0</jackson.version>
+        <commonmark.version>0.33.0</commonmark.version>
         <junit.version>6.1.3</junit.version>
     </properties>
 
@@ -40,6 +41,16 @@
             <groupId>com.fasterxml.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-yaml</artifactId>
             <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark</artifactId>
+            <version>${commonmark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-gfm-tables</artifactId>
+            <version>${commonmark.version}</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
