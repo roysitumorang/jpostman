@@ -12,6 +12,7 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
+import javax.swing.JToggleButton;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
@@ -22,6 +23,7 @@ import java.awt.datatransfer.StringSelection;
 /** Shows the current request as code in several languages. */
 public class CodeSnippetDialog extends JDialog {
     private static CodeGenerator lastUsed = CodeGenerators.all().get(0);
+    private static boolean wrapLines = true;
 
     private final RequestModel request;
     private final JComboBox<CodeGenerator> language = new JComboBox<>(CodeGenerators.all().toArray(CodeGenerator[]::new));
@@ -42,10 +44,19 @@ public class CodeSnippetDialog extends JDialog {
         JButton copy = new JButton("Copy");
         copy.addActionListener(e -> Toolkit.getDefaultToolkit().getSystemClipboard()
                 .setContents(new StringSelection(editor.getText()), null));
+        // Soft wrap only changes how lines are shown; Copy still copies the original lines.
+        JToggleButton wrap = new JToggleButton("Wrap lines", wrapLines);
+        wrap.setToolTipText("Wrap long lines to fit the width");
+        wrap.addActionListener(e -> {
+            wrapLines = wrap.isSelected();
+            editor.setLineWrap(wrapLines);
+        });
+        editor.setLineWrap(wrapLines);
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         top.add(new JLabel("Language"));
         top.add(language);
         top.add(copy);
+        top.add(wrap);
         JLabel note = new JLabel("Variables are resolved with the active environment.");
         note.setEnabled(false);
         note.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
