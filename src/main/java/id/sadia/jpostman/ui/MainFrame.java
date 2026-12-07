@@ -84,12 +84,8 @@ public class MainFrame extends JFrame {
         JsonFiles.write(tabsFile(), tabs.saveState());
     }
 
-    /** Saves the current tab to its collection, or asks where to save it. */
-    public void saveCurrent() {
-        RequestPanel panel = tabs.current();
-        if (panel == null) {
-            return;
-        }
+    /** Saves {@code panel}'s request to its collection, or asks where to save it. */
+    public void save(RequestPanel panel) {
         RequestModel m = panel.getModel();
         if (!ctx.collections().updateRequest(m)) {
             SaveRequestDialog.Result r = SaveRequestDialog.show(this, ctx.collections(), m.name);
@@ -207,9 +203,6 @@ public class MainFrame extends JFrame {
         JMenuItem closeTab = new JMenuItem("Close tab");
         closeTab.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, mod));
         closeTab.addActionListener(e -> tabs.closeCurrent());
-        JMenuItem save = new JMenuItem("Save request");
-        save.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, mod));
-        save.addActionListener(e -> saveCurrent());
         JMenuItem importFile = new JMenuItem("Import…");
         importFile.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, mod));
         importFile.addActionListener(e -> importFile());
@@ -221,7 +214,6 @@ public class MainFrame extends JFrame {
         exit.addActionListener(e -> dispose());
         file.add(newTab);
         file.add(closeTab);
-        file.add(save);
         file.addSeparator();
         file.add(importFile);
         file.add(importCurl);

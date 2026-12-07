@@ -27,7 +27,7 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
 - History: every sent request is listed in the sidebar by day (up to 500, filterable). Double-click
   to reopen one in a new tab.
 - Collections: organize saved requests in collections and nested folders (drag and drop to move),
-  with descriptions. `Ctrl+S` saves the current tab to its collection or asks where to put it.
+  with descriptions. The **Save** button next to Send saves the request to its collection or asks where to put it.
 - Saved responses (examples): **Save response** in the response panel stores the response (status,
   headers, body) and the request as sent under the request in its collection, in
   `collections.json`. Examples appear under the request in the sidebar; double-click to view one.
