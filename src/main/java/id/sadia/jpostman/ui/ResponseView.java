@@ -61,6 +61,8 @@ public class ResponseView extends JPanel {
     private final DefaultTableModel headersModel = readOnlyModel("Name", "Value");
     private final DefaultTableModel cookiesModel = readOnlyModel("Name", "Value", "Domain", "Path", "Expires", "HttpOnly", "Secure");
 
+    private final JButton saveExample = new JButton("Save response");
+    private Runnable saveExampleAction;
     private ResponseModel current;
 
     public ResponseView() {
@@ -96,8 +98,18 @@ public class ResponseView extends JPanel {
         modeBar.add(Box.createHorizontalGlue());
         JButton copy = new JButton("Copy");
         copy.addActionListener(e -> copyBody());
-        JButton save = new JButton("Save…");
+        JButton save = new JButton("Save to file…");
+        save.setToolTipText("Save the response body to a file");
         save.addActionListener(e -> saveBody());
+        saveExample.setToolTipText("Save this response as an example under the request in its collection");
+        saveExample.setVisible(false);
+        saveExample.addActionListener(e -> {
+            if (saveExampleAction != null && current != null && !current.isError()) {
+                saveExampleAction.run();
+            }
+        });
+        modeBar.add(saveExample);
+        modeBar.add(Box.createHorizontalStrut(4));
         modeBar.add(copy);
         modeBar.add(Box.createHorizontalStrut(4));
         modeBar.add(save);
@@ -141,6 +153,28 @@ public class ResponseView extends JPanel {
         t.setFillsViewportHeight(true);
         t.setAutoCreateRowSorter(true);
         return t;
+    }
+
+    /** Shows a "Save response" button that runs {@code action} for the response on screen. */
+    public void setSaveExampleAction(Runnable action) {
+        saveExampleAction = action;
+        saveExample.setVisible(action != null);
+    }
+
+    /** Briefly confirms on the "Save response" button that the response was saved. */
+    public void flashSaved() {
+        saveExample.setText("Saved");
+        saveExample.setEnabled(false);
+        javax.swing.Timer t = new javax.swing.Timer(1500, e -> {
+            saveExample.setText("Save response");
+            saveExample.setEnabled(true);
+        });
+        t.setRepeats(false);
+        t.start();
+    }
+
+    public ResponseModel current() {
+        return current;
     }
 
     public void showLoading() {

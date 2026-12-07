@@ -55,6 +55,8 @@ public class RequestPanel extends JPanel {
     private final List<Runnable> changeListeners = new ArrayList<>();
 
     private HttpExecutor.Call inFlight;
+    /** The request as edited when the response on screen was received. */
+    private RequestModel lastSent;
     private boolean syncing;
 
     public RequestPanel(AppContext ctx, RequestModel model) {
@@ -66,6 +68,7 @@ public class RequestPanel extends JPanel {
         urlField.setToolTipText("");
         sendButton.putClientProperty("JButton.buttonType", "default");
         sendButton.addActionListener(e -> sendOrCancel());
+        responseView.setSaveExampleAction(this::saveResponseAsExample);
         urlField.addActionListener(e -> sendOrCancel());
 
         JPanel bar = new JPanel(new BorderLayout(6, 0));
@@ -282,9 +285,41 @@ public class RequestPanel extends JPanel {
                 r = new ResponseModel();
                 r.error = ex == null ? "Unknown error" : HttpExecutor.CANCELLED;
             }
+            lastSent = edited;
             responseView.show(r);
             onResponse(edited, prepared, r);
         }));
+    }
+
+    /**
+     * Saves the response on screen as an example under this request's saved collection item. If the
+     * request is not in a collection yet, offers to save it first.
+     */
+    void saveResponseAsExample() {
+        ResponseModel r = responseView.current();
+        if (r == null || r.isError()) {
+            return;
+        }
+        commit();
+        var node = ctx.collections().findRequest(model.id);
+        if (node.isEmpty()) {
+            int answer = javax.swing.JOptionPane.showConfirmDialog(this,
+                    "Responses are saved under the request in its collection, and this request isn't saved yet.\n"
+                            + "Save the request to a collection now?",
+                    "Save response", javax.swing.JOptionPane.OK_CANCEL_OPTION, javax.swing.JOptionPane.QUESTION_MESSAGE);
+            MainFrame frame = (MainFrame) SwingUtilities.getAncestorOfClass(MainFrame.class, this);
+            if (answer != javax.swing.JOptionPane.OK_OPTION || frame == null) {
+                return;
+            }
+            frame.saveCurrent();
+            node = ctx.collections().findRequest(model.id);
+            if (node.isEmpty()) {
+                return;
+            }
+        }
+        ctx.collections().addExample(node.get(),
+                id.sadia.jpostman.model.ResponseExample.of(lastSent != null ? lastSent : model, r));
+        responseView.flashSaved();
     }
 
     /** Turns the edited request into the request that is actually sent: resolves {{variables}} and auth. */

@@ -11,6 +11,7 @@ import id.sadia.jpostman.model.HttpMethod;
 import id.sadia.jpostman.model.KeyValue;
 import id.sadia.jpostman.model.RawLanguage;
 import id.sadia.jpostman.model.RequestModel;
+import id.sadia.jpostman.model.ResponseExample;
 import id.sadia.jpostman.util.Json;
 import id.sadia.jpostman.util.UrlUtil;
 
@@ -54,6 +55,9 @@ public final class PostmanCollectionIO {
                 RequestModel r = readRequest(it);
                 CollectionNode n = CollectionNode.request(r);
                 n.description = r.description;
+                for (JsonNode resp : it.path("response")) {
+                    n.examples.add(readExample(resp, r));
+                }
                 parent.children.add(n);
             }
         }
@@ -84,6 +88,28 @@ public final class PostmanCollectionIO {
         r.body = readBody(rq.path("body"));
         r.auth = PostmanAuth.read(rq.path("auth"), AuthType.INHERIT);
         return r;
+    }
+
+    /** Reads one entry of an item's {@code response} array (a saved example). */
+    static ResponseExample readExample(JsonNode resp, RequestModel fallback) {
+        ResponseExample ex = new ResponseExample();
+        ex.status = resp.path("code").asInt(0);
+        ex.statusText = resp.path("status").asText("");
+        ex.name = resp.path("name").asText((ex.status + " " + ex.statusText).trim());
+        JsonNode original = resp.path("originalRequest");
+        if (original.isMissingNode() || original.isNull()) {
+            ex.request = fallback.copy();
+        } else {
+            ObjectNode wrapper = Json.MAPPER.createObjectNode();
+            wrapper.put("name", fallback.name);
+            wrapper.set("request", original);
+            ex.request = readRequest(wrapper);
+            ex.request.id = fallback.id;
+        }
+        ex.headers = keyValues(resp.path("header"));
+        ex.body = resp.path("body").isNull() ? "" : resp.path("body").asText("");
+        ex.savedAt = 0;
+        return ex;
     }
 
     private static String rawFromParts(JsonNode url) {
@@ -224,6 +250,10 @@ public final class PostmanCollectionIO {
             it.put("name", n.name);
             if (n.kind == CollectionNode.Kind.REQUEST) {
                 it.set("request", writeRequest(n.request));
+                ArrayNode responses = it.putArray("response");
+                for (ResponseExample ex : n.examples) {
+                    responses.add(writeExample(ex, n.request));
+                }
             } else {
                 if (!n.description.isBlank()) {
                     it.put("description", n.description);
@@ -236,6 +266,45 @@ public final class PostmanCollectionIO {
             }
         }
         return arr;
+    }
+
+    /** One entry of an item's {@code response} array, in Postman's example format. */
+    static ObjectNode writeExample(ResponseExample ex, RequestModel fallback) {
+        ObjectNode o = Json.MAPPER.createObjectNode();
+        o.put("name", ex.name);
+        o.set("originalRequest", writeRequest(ex.request != null ? ex.request : fallback));
+        o.put("status", ex.statusText == null ? "" : ex.statusText);
+        o.put("code", ex.status);
+        o.put("_postman_previewlanguage", previewLanguage(ex));
+        ArrayNode header = o.putArray("header");
+        for (KeyValue kv : ex.headers) {
+            header.addObject().put("key", kv.key).put("value", kv.value);
+        }
+        o.putArray("cookie");
+        o.put("body", ex.body == null ? "" : ex.body);
+        return o;
+    }
+
+    private static String previewLanguage(ResponseExample ex) {
+        String ct = "";
+        for (KeyValue kv : ex.headers) {
+            if ("content-type".equalsIgnoreCase(kv.key)) {
+                ct = kv.value.toLowerCase(java.util.Locale.ROOT);
+            }
+        }
+        if (ct.contains("json")) {
+            return "json";
+        }
+        if (ct.contains("html")) {
+            return "html";
+        }
+        if (ct.contains("xml")) {
+            return "xml";
+        }
+        if (ct.contains("javascript")) {
+            return "javascript";
+        }
+        return "text";
     }
 
     static ObjectNode writeRequest(RequestModel r) {

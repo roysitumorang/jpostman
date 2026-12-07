@@ -20,6 +20,8 @@ public class CollectionNode {
     public AuthModel auth;
     /** Set only for {@link Kind#REQUEST}. */
     public RequestModel request;
+    /** Saved responses of a {@link Kind#REQUEST}, oldest first. */
+    public List<ResponseExample> examples = new ArrayList<>();
 
     public static CollectionNode collection(String name) {
         CollectionNode n = new CollectionNode();
@@ -59,6 +61,9 @@ public class CollectionNode {
         if (request != null) {
             n.request = request.duplicate();
             n.id = n.request.id;
+        }
+        for (ResponseExample ex : examples) {
+            n.examples.add(ex.duplicate());
         }
         for (CollectionNode c : children) {
             n.children.add(c.duplicate());

@@ -8,6 +8,8 @@ import id.sadia.jpostman.model.CollectionNode;
 import id.sadia.jpostman.model.Environment;
 import id.sadia.jpostman.model.HttpMethod;
 import id.sadia.jpostman.model.KeyValue;
+import id.sadia.jpostman.model.RequestModel;
+import id.sadia.jpostman.model.ResponseExample;
 import id.sadia.jpostman.util.Json;
 import org.junit.jupiter.api.Test;
 
@@ -96,5 +98,66 @@ class PostmanCollectionIOTest {
         assertTrue(PostmanEnvironmentIO.matches(PostmanEnvironmentIO.write(e)));
         assertEquals("Prod", back.name);
         assertEquals("x", back.variables.get(0).value);
+    }
+
+    @Test
+    void readsPostmanExamples() throws Exception {
+        String json = """
+                {"info": {"name": "Ex", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+                 "item": [{"name": "Get user", "request": {"method": "GET", "url": "{{base}}/users/1"},
+                   "response": [
+                     {"name": "Found", "originalRequest": {"method": "GET", "url": {"raw": "{{base}}/users/1?v=2"}},
+                      "status": "OK", "code": 200, "_postman_previewlanguage": "json",
+                      "header": [{"key": "Content-Type", "value": "application/json"}], "cookie": [],
+                      "body": "{\\"id\\":1}"},
+                     {"name": "Missing", "status": "Not Found", "code": 404, "header": [], "body": null}
+                   ]}]}
+                """;
+        CollectionNode c = PostmanCollectionIO.read(Json.MAPPER.readTree(json));
+        CollectionNode req = c.children.get(0);
+        assertEquals(2, req.examples.size());
+        ResponseExample found = req.examples.get(0);
+        assertEquals("Found", found.name);
+        assertEquals(200, found.status);
+        assertEquals("OK", found.statusText);
+        assertEquals("{\"id\":1}", found.body);
+        assertEquals("{{base}}/users/1?v=2", found.request.url);
+        assertEquals(req.request.id, found.request.id);
+        ResponseExample missing = req.examples.get(1);
+        assertEquals(404, missing.status);
+        assertEquals("", missing.body);
+        assertEquals("{{base}}/users/1", missing.request.url);
+    }
+
+    @Test
+    void roundTripsExamples() throws Exception {
+        RequestModel r = new RequestModel();
+        r.name = "Get user";
+        r.url = "https://x/users/1";
+        CollectionNode col = CollectionNode.collection("C");
+        CollectionNode n = CollectionNode.request(r);
+        ResponseExample ex = new ResponseExample();
+        ex.name = "200 OK";
+        ex.status = 200;
+        ex.statusText = "OK";
+        ex.request = r.copy();
+        ex.headers.add(new KeyValue("Content-Type", "application/json; charset=utf-8"));
+        ex.body = "{\"ok\":true}";
+        n.examples.add(ex);
+        col.children.add(n);
+
+        JsonNode out = PostmanCollectionIO.write(col);
+        JsonNode resp = out.path("item").get(0).path("response").get(0);
+        assertEquals(200, resp.path("code").asInt());
+        assertEquals("OK", resp.path("status").asText());
+        assertEquals("json", resp.path("_postman_previewlanguage").asText());
+        assertEquals("https://x/users/1", resp.path("originalRequest").path("url").path("raw").asText());
+
+        CollectionNode back = PostmanCollectionIO.read(Json.MAPPER.readTree(Json.MAPPER.writeValueAsString(out)));
+        ResponseExample b = back.children.get(0).examples.get(0);
+        assertEquals("200 OK", b.name);
+        assertEquals("{\"ok\":true}", b.body);
+        assertEquals("application/json; charset=utf-8", b.headers.get(0).value);
+        assertEquals("https://x/users/1", b.request.url);
     }
 }
