@@ -214,6 +214,7 @@ public class RequestPanel extends JPanel {
             urlField.requestFocusInWindow();
             return;
         }
+        RequestModel edited = model.copy();
         RequestModel prepared = prepare(model.copy());
         responseView.showLoading();
         sendButton.setText("Cancel");
@@ -227,7 +228,7 @@ public class RequestPanel extends JPanel {
                 r.error = ex == null ? "Unknown error" : "Request cancelled";
             }
             responseView.show(r);
-            onResponse(prepared, r);
+            onResponse(edited, prepared, r);
         }));
     }
 
@@ -236,8 +237,11 @@ public class RequestPanel extends JPanel {
         return request;
     }
 
-    /** Hook called on the EDT after a response (or error) arrives. */
-    protected void onResponse(RequestModel sent, ResponseModel response) {
+    /** Called on the EDT after a response (or error) arrives. */
+    protected void onResponse(RequestModel edited, RequestModel sent, ResponseModel response) {
+        if (!response.isError() || !"Request cancelled".equals(response.error)) {
+            ctx.history().record(edited, response);
+        }
     }
 
     protected AppContext ctx() {
