@@ -148,6 +148,22 @@ public class RequestPanel extends JPanel {
         fireChanged();
     }
 
+    /** Tab title for the current editor state, without committing it. */
+    public String title() {
+        String name = model.name;
+        boolean named = name != null && !name.isBlank() && !"Untitled request".equals(name);
+        String url = urlField.getText().trim();
+        String label = named ? name : url.isEmpty() ? "Untitled request" : url;
+        if (label.length() > 40) {
+            label = label.substring(0, 37) + "…";
+        }
+        return methodBox.getSelectedItem() + "  " + label;
+    }
+
+    public void focusUrl() {
+        urlField.requestFocusInWindow();
+    }
+
     public void onChange(Runnable r) {
         changeListeners.add(r);
     }
