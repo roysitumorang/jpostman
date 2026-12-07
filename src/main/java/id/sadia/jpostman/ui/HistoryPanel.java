@@ -2,6 +2,7 @@ package id.sadia.jpostman.ui;
 
 import id.sadia.jpostman.model.HistoryEntry;
 import id.sadia.jpostman.store.HistoryStore;
+import id.sadia.jpostman.util.MoreGatherers;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -140,22 +141,19 @@ public class HistoryPanel extends JPanel {
         String q = filter.getText().trim().toLowerCase(Locale.ROOT);
         root.removeAllChildren();
         LocalDate today = LocalDate.now();
-        DefaultMutableTreeNode day = null;
-        LocalDate dayDate = null;
-        for (HistoryEntry h : store.entries()) {
-            String hay = (h.request.method + " " + h.request.url + " " + h.request.name).toLowerCase(Locale.ROOT);
-            if (!q.isEmpty() && !hay.contains(q)) {
-                continue;
-            }
-            LocalDate d = Instant.ofEpochMilli(h.timestamp).atZone(ZoneId.systemDefault()).toLocalDate();
-            if (!d.equals(dayDate)) {
-                dayDate = d;
-                String label = d.equals(today) ? "Today" : d.equals(today.minusDays(1)) ? "Yesterday" : DAY.format(d);
-                day = new DefaultMutableTreeNode(label);
-                root.add(day);
-            }
-            day.add(new DefaultMutableTreeNode(h));
-        }
+        // Entries are newest first, so each day is one run of consecutive entries.
+        store.entries().stream()
+                .filter(h -> q.isEmpty() || (h.request.method + " " + h.request.url + " " + h.request.name)
+                        .toLowerCase(Locale.ROOT).contains(q))
+                .gather(MoreGatherers.groupConsecutiveBy(
+                        (HistoryEntry h) -> Instant.ofEpochMilli(h.timestamp).atZone(ZoneId.systemDefault()).toLocalDate()))
+                .forEach(run -> {
+                    LocalDate d = run.key();
+                    String label = d.equals(today) ? "Today" : d.equals(today.minusDays(1)) ? "Yesterday" : DAY.format(d);
+                    DefaultMutableTreeNode day = new DefaultMutableTreeNode(label);
+                    run.items().forEach(h -> day.add(new DefaultMutableTreeNode(h)));
+                    root.add(day);
+                });
         treeModel.reload();
         for (int i = 0; i < tree.getRowCount(); i++) {
             tree.expandRow(i);
