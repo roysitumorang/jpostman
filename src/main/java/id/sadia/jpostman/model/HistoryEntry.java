@@ -1,6 +1,6 @@
 package id.sadia.jpostman.model;
 
-/** One sent request, as edited (variables unresolved), with a short result summary. */
+/// One sent request, as edited (variables unresolved), with a short result summary.
 public class HistoryEntry {
     public RequestModel request;
     public long timestamp;

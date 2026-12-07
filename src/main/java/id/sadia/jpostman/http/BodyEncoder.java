@@ -13,12 +13,12 @@ import java.nio.file.Path;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Turns a {@link BodyModel} into bytes on the wire plus a default Content-Type. */
+/// Turns a [BodyModel] into bytes on the wire plus a default Content-Type.
 public final class BodyEncoder {
     private BodyEncoder() {
     }
 
-    /** Encoded body; {@code contentType} is null when no body is sent. */
+    /// Encoded body; `contentType` is null when no body is sent.
     public record Encoded(HttpRequest.BodyPublisher publisher, String contentType) {
     }
 

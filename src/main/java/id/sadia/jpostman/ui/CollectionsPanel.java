@@ -49,7 +49,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/** Sidebar tree of collections, folders and saved requests, with drag-and-drop reordering. */
+/// Sidebar tree of collections, folders and saved requests, with drag-and-drop reordering.
 public class CollectionsPanel extends JPanel {
     private final CollectionStore store;
     private final Consumer<RequestModel> opener;
@@ -60,7 +60,7 @@ public class CollectionsPanel extends JPanel {
     private final Set<String> expanded = new HashSet<>();
     private CollectionNode dragged;
 
-    /** Tree entry for a saved response example under its request. */
+    /// Tree entry for a saved response example under its request.
     private record ExampleRef(CollectionNode owner, ResponseExample example) {
     }
 
@@ -274,7 +274,7 @@ public class CollectionsPanel extends JPanel {
         menu.show(tree, e.getX(), e.getY());
     }
 
-    /** Hook for later features to add items to a node's context menu. */
+    /// Hook for later features to add items to a node's context menu.
     protected void extendMenu(JPopupMenu menu, CollectionNode node) {
     }
 
@@ -377,7 +377,7 @@ public class CollectionsPanel extends JPanel {
         restoreExpansion(root, !q.isEmpty());
     }
 
-    /** Builds the subtree; with a filter, keeps only matching requests and their ancestors. */
+    /// Builds the subtree; with a filter, keeps only matching requests and their ancestors.
     private DefaultMutableTreeNode build(CollectionNode n, String q) {
         DefaultMutableTreeNode t = new DefaultMutableTreeNode(n);
         for (CollectionNode c : n.children) {

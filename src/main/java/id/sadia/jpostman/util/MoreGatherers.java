@@ -6,20 +6,18 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Gatherer;
 
-/** Stream gatherers (JEP 485) that the JDK's {@link java.util.stream.Gatherers} doesn't provide. */
+/// Stream gatherers (JEP 485) that the JDK's [java.util.stream.Gatherers] doesn't provide.
 public final class MoreGatherers {
     private MoreGatherers() {
     }
 
-    /** A run of consecutive elements that share the same key. */
+    /// A run of consecutive elements that share the same key.
     public record Run<K, T>(K key, List<T> items) {
     }
 
-    /**
-     * Groups <em>consecutive</em> elements with an equal key, keeping stream order: {@code a a b a}
-     * by identity gives {@code [a a] [b] [a]}. Unlike {@code Collectors.groupingBy}, it streams and
-     * never merges runs that are apart, which fits lists that are already sorted by the key.
-     */
+    /// Groups _consecutive_ elements with an equal key, keeping stream order: `a a b a`
+    /// by identity gives `[a a] [b] [a]`. Unlike `Collectors.groupingBy`, it streams and
+    /// never merges runs that are apart, which fits lists that are already sorted by the key.
     public static <T, K> Gatherer<T, ?, Run<K, T>> groupConsecutiveBy(Function<? super T, ? extends K> key) {
         Objects.requireNonNull(key, "key");
         class State {

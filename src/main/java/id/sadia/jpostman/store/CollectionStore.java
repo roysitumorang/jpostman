@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/** Collections (each a tree of folders and requests), saved to {@code collections.json}. Use on the EDT. */
+/// Collections (each a tree of folders and requests), saved to `collections.json`. Use on the EDT.
 public class CollectionStore {
     private final Path file;
     private final List<CollectionNode> collections;
@@ -36,7 +36,7 @@ public class CollectionStore {
         return c;
     }
 
-    /** Adds an existing tree (e.g. an import) as a new collection. */
+    /// Adds an existing tree (e.g. an import) as a new collection.
     public void addCollection(CollectionNode collection) {
         collections.add(collection);
         changed();
@@ -49,7 +49,7 @@ public class CollectionStore {
         return f;
     }
 
-    /** Saves a copy of {@code request} under {@code parent}. */
+    /// Saves a copy of `request` under `parent`.
     public CollectionNode addRequest(CollectionNode parent, RequestModel request) {
         CollectionNode n = CollectionNode.request(request.copy());
         parent.children.add(n);
@@ -99,7 +99,7 @@ public class CollectionStore {
         return copy;
     }
 
-    /** Moves {@code node} into {@code target} (a collection or folder) at {@code index}, or the end if -1. */
+    /// Moves `node` into `target` (a collection or folder) at `index`, or the end if -1.
     public boolean move(CollectionNode node, CollectionNode target, int index) {
         if (node.kind == CollectionNode.Kind.COLLECTION || !target.isContainer() || node == target
                 || contains(node, target)) {
@@ -152,7 +152,7 @@ public class CollectionStore {
         return null;
     }
 
-    /** The collection containing {@code node} (or the node itself if it is a collection). */
+    /// The collection containing `node` (or the node itself if it is a collection).
     public CollectionNode collectionOf(CollectionNode node) {
         CollectionNode cur = node;
         CollectionNode p;
@@ -185,7 +185,7 @@ public class CollectionStore {
         return null;
     }
 
-    /** Replaces the saved copy of a request with the same id. Returns false if it is not saved anywhere. */
+    /// Replaces the saved copy of a request with the same id. Returns false if it is not saved anywhere.
     public boolean updateRequest(RequestModel request) {
         Optional<CollectionNode> node = findRequest(request.id);
         if (node.isEmpty()) {
@@ -198,7 +198,7 @@ public class CollectionStore {
         return true;
     }
 
-    /** Saves {@code example} under the saved request {@code node}. */
+    /// Saves `example` under the saved request `node`.
     public void addExample(CollectionNode node, ResponseExample example) {
         node.examples.add(example);
         exampleListeners.forEach(l -> l.accept(node));
@@ -215,7 +215,7 @@ public class CollectionStore {
         changed();
     }
 
-    /** Called with the request node each time an example is added, before the change listeners. */
+    /// Called with the request node each time an example is added, before the change listeners.
     public void onExampleAdded(java.util.function.Consumer<CollectionNode> listener) {
         exampleListeners.add(listener);
     }

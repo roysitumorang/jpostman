@@ -10,7 +10,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.BorderLayout;
 
-/** A syntax-highlighting text editor used for request bodies and responses. */
+/// A syntax-highlighting text editor used for request bodies and responses.
 public class CodeEditor extends JPanel {
     public static final String JSON = SyntaxConstants.SYNTAX_STYLE_JSON;
     public static final String XML = SyntaxConstants.SYNTAX_STYLE_XML;
@@ -47,7 +47,7 @@ public class CodeEditor extends JPanel {
         area.discardAllEdits();
     }
 
-    /** Wraps long lines at word boundaries to fit the width instead of scrolling sideways. */
+    /// Wraps long lines at word boundaries to fit the width instead of scrolling sideways.
     public void setLineWrap(boolean wrap) {
         area.setLineWrap(wrap);
         area.setWrapStyleWord(wrap);

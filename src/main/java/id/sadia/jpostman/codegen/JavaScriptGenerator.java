@@ -9,7 +9,7 @@ import java.util.List;
 
 import static id.sadia.jpostman.codegen.Shell.dq;
 
-/** JavaScript {@code fetch} (Node.js 18+ ES module, or a browser for non-file bodies). */
+/// JavaScript `fetch` (Node.js 18+ ES module, or a browser for non-file bodies).
 public final class JavaScriptGenerator implements CodeGenerator {
     @Override
     public String name() {

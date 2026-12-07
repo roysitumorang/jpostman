@@ -21,7 +21,7 @@ import java.awt.Window;
 import java.awt.datatransfer.StringSelection;
 import java.util.Objects;
 
-/** Shows the current request as code in several languages. */
+/// Shows the current request as code in several languages.
 public class CodeSnippetDialog extends JDialog {
     private static CodeGenerator lastUsed = CodeGenerators.all().get(0);
     private static boolean wrapLines = true;

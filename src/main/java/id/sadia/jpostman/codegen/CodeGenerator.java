@@ -9,17 +9,17 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Generates a code snippet that sends a request. */
+/// Generates a code snippet that sends a request.
 public interface CodeGenerator {
-    /** Display name, e.g. "Python (requests)". */
+    /// Display name, e.g. "Python (requests)".
     String name();
 
-    /** RSyntaxTextArea syntax style for the output. */
+    /// RSyntaxTextArea syntax style for the output.
     String syntax();
 
     String generate(RequestModel request);
 
-    /** Enabled headers plus a default Content-Type for raw, urlencoded and binary bodies. */
+    /// Enabled headers plus a default Content-Type for raw, urlencoded and binary bodies.
     static List<KeyValue> headers(RequestModel r) {
         List<KeyValue> out = new ArrayList<>(KeyValue.active(r.headers));
         boolean hasType = out.stream().anyMatch(h -> h.key.equalsIgnoreCase("content-type"));
@@ -41,7 +41,7 @@ public interface CodeGenerator {
         return out;
     }
 
-    /** A comment for languages whose snippet does not implement Digest auth, or empty. */
+    /// A comment for languages whose snippet does not implement Digest auth, or empty.
     static String digestNote(RequestModel r, String commentPrefix) {
         return r.auth != null && r.auth.type == AuthType.DIGEST
                 ? commentPrefix + " Digest auth is not included: answer the server's WWW-Authenticate challenge"

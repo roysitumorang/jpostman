@@ -7,7 +7,7 @@ import id.sadia.jpostman.ui.ThemeManager;
 
 import javax.swing.SwingUtilities;
 
-/** Entry point. */
+/// Entry point.
 public final class App {
     private App() {
     }

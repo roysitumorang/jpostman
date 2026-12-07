@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
-/** Reads and atomically writes JSON files in the data directory. */
+/// Reads and atomically writes JSON files in the data directory.
 public final class JsonFiles {
     private JsonFiles() {
     }

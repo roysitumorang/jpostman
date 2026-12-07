@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Everything needed to describe and send one HTTP request. */
+/// Everything needed to describe and send one HTTP request.
 public class RequestModel {
     public String id = UUID.randomUUID().toString();
     public String name = "Untitled request";
@@ -16,7 +16,7 @@ public class RequestModel {
     public BodyModel body = new BodyModel();
     public AuthModel auth = new AuthModel();
 
-    /** Deep copy that keeps the same id. */
+    /// Deep copy that keeps the same id.
     public RequestModel copy() {
         RequestModel r = new RequestModel();
         r.id = id;
@@ -31,14 +31,14 @@ public class RequestModel {
         return r;
     }
 
-    /** Deep copy with a fresh id. */
+    /// Deep copy with a fresh id.
     public RequestModel duplicate() {
         RequestModel r = copy();
         r.id = UUID.randomUUID().toString();
         return r;
     }
 
-    /** Short label such as {@code GET https://example.com}. */
+    /// Short label such as `GET https://example.com`.
     public String displayName() {
         if (name != null && !name.isBlank() && !"Untitled request".equals(name)) {
             return name;

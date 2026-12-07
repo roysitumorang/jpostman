@@ -22,7 +22,7 @@ import java.awt.GridLayout;
 import java.awt.Window;
 import java.util.Objects;
 
-/** Manage environments and global variables. */
+/// Manage environments and global variables.
 public class EnvironmentsDialog extends JDialog {
     private static final Object GLOBALS = new Object() {
         @Override
@@ -41,7 +41,7 @@ public class EnvironmentsDialog extends JDialog {
     private JButton dupButton;
     private JButton delButton;
 
-    /** Duplicate and Delete act on an environment, so they are off while Globals is selected. */
+    /// Duplicate and Delete act on an environment, so they are off while Globals is selected.
     private void updateButtons() {
         if (dupButton == null) {
             return;

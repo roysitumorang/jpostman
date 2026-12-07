@@ -21,7 +21,7 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-/** Applies the Swing look and feel and the matching editor color scheme everywhere. */
+/// Applies the Swing look and feel and the matching editor color scheme everywhere.
 public final class ThemeManager {
     private static final Set<CodeEditor> EDITORS = Collections.newSetFromMap(new WeakHashMap<>());
     private static AppTheme current = AppTheme.LIGHT;
@@ -33,13 +33,13 @@ public final class ThemeManager {
         return current;
     }
 
-    /** Sets up the look and feel before any window exists. */
+    /// Sets up the look and feel before any window exists.
     public static void install(AppTheme theme) {
         current = theme;
         setupLaf(theme);
     }
 
-    /** Switches theme at runtime and refreshes all windows and editors. */
+    /// Switches theme at runtime and refreshes all windows and editors.
     public static void apply(AppTheme theme) {
         current = theme;
         setupLaf(theme);
@@ -94,14 +94,14 @@ public final class ThemeManager {
         }
     }
 
-    /** Readable monospace fonts, best first. Java's own "Monospaced" is thin Courier New on Windows. */
+    /// Readable monospace fonts, best first. Java's own "Monospaced" is thin Courier New on Windows.
     private static final String[] MONO_FONTS = {
         "JetBrains Mono", "Cascadia Mono", "Consolas", "SF Mono", "Menlo", "DejaVu Sans Mono",
         "Ubuntu Mono", "Liberation Mono", "Noto Sans Mono"
     };
     private static String monoFamily;
 
-    /** The first installed font from {@link #MONO_FONTS}, or Java's logical monospaced font. */
+    /// The first installed font from [#MONO_FONTS], or Java's logical monospaced font.
     static String monoFamily() {
         if (monoFamily == null) {
             Set<String> installed = Set.of(GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames());
@@ -116,7 +116,7 @@ public final class ThemeManager {
         return monoFamily;
     }
 
-    /** Point size of the look and feel's label font, the size used for text across the UI. */
+    /// Point size of the look and feel's label font, the size used for text across the UI.
     static int uiFontSize() {
         Font label = UIManager.getFont("Label.font");
         return label != null ? label.getSize() : 13;

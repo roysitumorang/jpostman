@@ -1,16 +1,16 @@
 package id.sadia.jpostman.model;
 
-/** Authorization settings of a request, folder or collection. Fields may contain {{variables}}. */
+/// Authorization settings of a request, folder or collection. Fields may contain {{variables}}.
 public class AuthModel {
     public enum KeyLocation { HEADER, QUERY }
 
     public AuthType type = AuthType.INHERIT;
-    /** Basic and Digest. */
+    /// Basic and Digest.
     public String username = "";
     public String password = "";
-    /** Bearer. */
+    /// Bearer.
     public String token = "";
-    /** API key. */
+    /// API key.
     public String keyName = "X-API-Key";
     public String keyValue = "";
     public KeyLocation keyIn = KeyLocation.HEADER;

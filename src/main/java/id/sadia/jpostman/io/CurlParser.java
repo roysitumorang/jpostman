@@ -15,9 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** Parses a cURL command line into a {@link RequestModel}. */
+/// Parses a cURL command line into a [RequestModel].
 public final class CurlParser {
-    /** Options that take a value we do not use. */
+    /// Options that take a value we do not use.
     private static final Set<String> IGNORED_WITH_ARG = Set.of("-o", "--output", "-m", "--max-time",
             "--connect-timeout", "-x", "--proxy", "-c", "--cookie-jar", "--retry", "-w", "--write-out",
             "--cacert", "--cert", "--key", "-E", "-T", "--upload-file", "--resolve", "--limit-rate");
@@ -216,7 +216,7 @@ public final class CurlParser {
         return out;
     }
 
-    /** Splits a shell command into words, handling quotes, escapes and line continuations. */
+    /// Splits a shell command into words, handling quotes, escapes and line continuations.
     static List<String> tokenize(String cmd) {
         List<String> out = new ArrayList<>();
         StringBuilder cur = new StringBuilder();

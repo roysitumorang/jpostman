@@ -7,12 +7,12 @@ import id.sadia.jpostman.model.AuthModel;
 import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.util.Json;
 
-/** Maps Postman's {@code auth} objects to {@link AuthModel} and back. */
+/// Maps Postman's `auth` objects to [AuthModel] and back.
 final class PostmanAuth {
     private PostmanAuth() {
     }
 
-    /** Missing auth means "inherit"; returns null for unsupported types so the caller can fall back. */
+    /// Missing auth means "inherit"; returns null for unsupported types so the caller can fall back.
     static AuthModel read(JsonNode auth, AuthType whenMissing) {
         if (auth == null || auth.isMissingNode() || auth.isNull()) {
             return new AuthModel(whenMissing);
@@ -39,7 +39,7 @@ final class PostmanAuth {
         };
     }
 
-    /** v2.1 uses [{key, value}], v2.0 uses {key: value}. */
+    /// v2.1 uses [{key, value}], v2.0 uses {key: value}.
     private static String param(JsonNode params, String key) {
         if (params.isArray()) {
             for (JsonNode p : params) {
@@ -52,7 +52,7 @@ final class PostmanAuth {
         return params.path(key).asText("");
     }
 
-    /** Returns null for "inherit" (Postman omits the auth object). */
+    /// Returns null for "inherit" (Postman omits the auth object).
     static ObjectNode write(AuthModel a) {
         if (a == null || a.type == AuthType.INHERIT) {
             return null;

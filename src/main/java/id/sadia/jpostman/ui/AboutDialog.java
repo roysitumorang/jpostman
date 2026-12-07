@@ -28,7 +28,7 @@ import java.awt.event.MouseEvent;
 import java.net.URI;
 import java.util.Objects;
 
-/** Help > About: app name, version, build commit and time, and a link to the repository. */
+/// Help > About: app name, version, build commit and time, and a link to the repository.
 public class AboutDialog extends JDialog {
 
     public AboutDialog(Window owner, BuildInfo info) {
@@ -98,7 +98,7 @@ public class AboutDialog extends JDialog {
         grid.add(value, c);
     }
 
-    /** Selectable text, so the commit hash can be copied. */
+    /// Selectable text, so the commit hash can be copied.
     private static JTextField readOnly(String text) {
         JTextField f = new JTextField(text);
         f.setEditable(false);

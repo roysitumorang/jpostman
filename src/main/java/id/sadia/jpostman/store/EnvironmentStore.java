@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/** Environments and globals, saved to {@code environments.json}. Use on the EDT. */
+/// Environments and globals, saved to `environments.json`. Use on the EDT.
 public class EnvironmentStore {
     private final Path file;
     private final EnvironmentState state;
@@ -65,7 +65,7 @@ public class EnvironmentStore {
         changed();
     }
 
-    /** Enabled variables of {@code rows} as a map (later rows win). */
+    /// Enabled variables of `rows` as a map (later rows win).
     public static Map<String, String> toMap(List<KeyValue> rows) {
         Map<String, String> m = new LinkedHashMap<>();
         for (KeyValue kv : KeyValue.active(rows)) {

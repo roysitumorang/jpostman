@@ -21,10 +21,10 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 
-/** Sends {@link RequestModel}s with {@link java.net.http.HttpClient}. */
+/// Sends [RequestModel]s with [java.net.http.HttpClient].
 public class HttpExecutor {
     public static final String USER_AGENT = "jpostman/0.1";
-    /** Headers the JDK client manages itself and rejects when set by hand. */
+    /// Headers the JDK client manages itself and rejects when set by hand.
     private static final Set<String> SKIPPED_HEADERS = Set.of("content-length", "connection", "upgrade", "expect");
 
     private final CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
@@ -40,14 +40,14 @@ public class HttpExecutor {
                 .build();
     }
 
-    /** Cookie jar shared by all requests in this session. */
+    /// Cookie jar shared by all requests in this session.
     public CookieManager cookieManager() {
         return cookies;
     }
 
     public static final String CANCELLED = "Request cancelled";
 
-    /** A request in flight; cancel it with {@link #cancel()}. */
+    /// A request in flight; cancel it with [#cancel()].
     public static final class Call {
         private final CompletableFuture<ResponseModel> result = new CompletableFuture<>();
         private volatile Thread thread;
@@ -56,7 +56,7 @@ public class HttpExecutor {
             return result;
         }
 
-        /** Interrupts the request's thread, which aborts the HTTP exchange, and reports it as cancelled. */
+        /// Interrupts the request's thread, which aborts the HTTP exchange, and reports it as cancelled.
         public void cancel() {
             ResponseModel r = new ResponseModel();
             r.error = CANCELLED;
@@ -68,10 +68,8 @@ public class HttpExecutor {
         }
     }
 
-    /**
-     * Sends the request on its own virtual thread. The exchange is plain blocking code (including the
-     * Digest retry); blocking parks only the virtual thread, so many requests cost no platform threads.
-     */
+    /// Sends the request on its own virtual thread. The exchange is plain blocking code (including the
+    /// Digest retry); blocking parks only the virtual thread, so many requests cost no platform threads.
     public Call send(RequestModel req) {
         Call call = new Call();
         call.thread = Thread.ofVirtual().name("jpostman-request").start(() -> call.result.complete(execute(req)));

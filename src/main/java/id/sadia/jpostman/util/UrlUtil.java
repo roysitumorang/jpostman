@@ -9,12 +9,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Helpers for keeping the URL bar and the params table in sync, and for building URIs. */
+/// Helpers for keeping the URL bar and the params table in sync, and for building URIs.
 public final class UrlUtil {
     private UrlUtil() {
     }
 
-    /** The URL without its query string and fragment. */
+    /// The URL without its query string and fragment.
     public static String base(String url) {
         if (url == null) {
             return "";
@@ -30,7 +30,7 @@ public final class UrlUtil {
         return url.substring(0, end);
     }
 
-    /** The raw query string (without '?'), or empty. */
+    /// The raw query string (without '?'), or empty.
     public static String query(String url) {
         if (url == null) {
             return "";
@@ -43,7 +43,7 @@ public final class UrlUtil {
         return h < 0 ? url.substring(q + 1) : url.substring(q + 1, h);
     }
 
-    /** Parses the query string of {@code url} into rows, as typed (no decoding). */
+    /// Parses the query string of `url` into rows, as typed (no decoding).
     public static List<KeyValue> parseQuery(String url) {
         List<KeyValue> out = new ArrayList<>();
         String q = query(url);
@@ -60,7 +60,7 @@ public final class UrlUtil {
         return out;
     }
 
-    /** Rebuilds a URL from its base and the enabled param rows, as typed (no encoding). */
+    /// Rebuilds a URL from its base and the enabled param rows, as typed (no encoding).
     public static String withQuery(String url, List<KeyValue> params) {
         StringBuilder sb = new StringBuilder(base(url));
         boolean first = true;
@@ -78,7 +78,7 @@ public final class UrlUtil {
         return sb.toString();
     }
 
-    /** Builds a URI, adding http:// when no scheme is given and escaping characters URIs reject. */
+    /// Builds a URI, adding http:// when no scheme is given and escaping characters URIs reject.
     public static URI toUri(String url) {
         String u = url == null ? "" : url.trim();
         if (!u.matches("(?i)^[a-z][a-z0-9+.-]*://.*")) {
@@ -87,7 +87,7 @@ public final class UrlUtil {
         return URI.create(escapeIllegal(u));
     }
 
-    /** Percent-encodes characters that are not legal in a URI, leaving existing escapes alone. */
+    /// Percent-encodes characters that are not legal in a URI, leaving existing escapes alone.
     public static String escapeIllegal(String s) {
         StringBuilder sb = new StringBuilder();
         byte[] bytes = s.getBytes(StandardCharsets.UTF_8);

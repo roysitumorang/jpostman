@@ -31,7 +31,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-/** Sidebar list of sent requests grouped by day; double-click opens one in a new tab. */
+/// Sidebar list of sent requests grouped by day; double-click opens one in a new tab.
 public class HistoryPanel extends JPanel {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.ENGLISH);
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");

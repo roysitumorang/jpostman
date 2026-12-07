@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** The result of sending a request. */
+/// The result of sending a request.
 public class ResponseModel {
     public int status;
     public String statusText = "";
@@ -20,7 +20,7 @@ public class ResponseModel {
         return error != null;
     }
 
-    /** First header value matching {@code name}, case-insensitive. */
+    /// First header value matching `name`, case-insensitive.
     public String header(String name) {
         for (Map.Entry<String, List<String>> e : headers.entrySet()) {
             if (e.getKey().equalsIgnoreCase(name) && !e.getValue().isEmpty()) {

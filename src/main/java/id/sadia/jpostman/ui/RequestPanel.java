@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/** Editor for one request (method, URL, params, headers, body) plus its response. */
+/// Editor for one request (method, URL, params, headers, body) plus its response.
 public class RequestPanel extends JPanel {
     private final AppContext ctx;
     private RequestModel model;
@@ -56,7 +56,7 @@ public class RequestPanel extends JPanel {
     private final List<Runnable> changeListeners = new ArrayList<>();
 
     private HttpExecutor.Call inFlight;
-    /** The request as edited when the response on screen was received. */
+    /// The request as edited when the response on screen was received.
     private RequestModel lastSent;
     private boolean syncing;
 
@@ -149,7 +149,7 @@ public class RequestPanel extends JPanel {
         });
     }
 
-    /** URL changed: rebuild the params table, keeping disabled rows. A pasted cURL command is imported. */
+    /// URL changed: rebuild the params table, keeping disabled rows. A pasted cURL command is imported.
     private void urlEdited() {
         if (syncing) {
             return;
@@ -174,7 +174,7 @@ public class RequestPanel extends JPanel {
         fireChanged();
     }
 
-    /** Params changed: rebuild the query part of the URL. */
+    /// Params changed: rebuild the query part of the URL.
     private void paramsEdited() {
         if (syncing) {
             return;
@@ -188,8 +188,8 @@ public class RequestPanel extends JPanel {
         fireChanged();
     }
 
-    /** Tab title for the current editor state, without committing it. */
-    /** The URL as typed, without committing other editors. */
+    /// Tab title for the current editor state, without committing it.
+    /// The URL as typed, without committing other editors.
     public String currentUrl() {
         return urlField.getText().trim();
     }
@@ -226,7 +226,7 @@ public class RequestPanel extends JPanel {
         new CodeSnippetDialog(SwingUtilities.getWindowAncestor(this), resolvedRequest()).setVisible(true);
     }
 
-    /** The current request with variables resolved, as it would be sent. */
+    /// The current request with variables resolved, as it would be sent.
     public RequestModel resolvedRequest() {
         return prepare(getModel().copy());
     }
@@ -256,7 +256,7 @@ public class RequestPanel extends JPanel {
         }
     }
 
-    /** Writes the editor state into the model and returns it. */
+    /// Writes the editor state into the model and returns it.
     public RequestModel getModel() {
         commit();
         return model;
@@ -302,10 +302,8 @@ public class RequestPanel extends JPanel {
         }));
     }
 
-    /**
-     * Saves the response on screen as an example under this request's saved collection item. If the
-     * request is not in a collection yet, offers to save it first.
-     */
+    /// Saves the response on screen as an example under this request's saved collection item. If the
+    /// request is not in a collection yet, offers to save it first.
     void saveResponseAsExample() {
         ResponseModel r = responseView.current();
         if (r == null || r.isError()) {
@@ -333,7 +331,7 @@ public class RequestPanel extends JPanel {
         responseView.flashSaved();
     }
 
-    /** Turns the edited request into the request that is actually sent: resolves {{variables}} and auth. */
+    /// Turns the edited request into the request that is actually sent: resolves {{variables}} and auth.
     protected RequestModel prepare(RequestModel request) {
         Map<String, String> vars = ctx.variablesFor(request);
         RequestModel resolved = Variables.resolveRequest(request, vars);
@@ -359,7 +357,7 @@ public class RequestPanel extends JPanel {
         return s.replace("&", "&amp;").replace("<", "&lt;");
     }
 
-    /** Called on the EDT after a response (or error) arrives. */
+    /// Called on the EDT after a response (or error) arrives.
     protected void onResponse(RequestModel edited, RequestModel sent, ResponseModel response) {
         if (!response.isError() || !HttpExecutor.CANCELLED.equals(response.error)) {
             ctx.history().record(edited, response);

@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Writes a collection as an OpenAPI 3.0 document. */
+/// Writes a collection as an OpenAPI 3.0 document.
 public final class OpenApiExporter {
     private static final Pattern PATH_VAR = Pattern.compile("\\{\\{([^{}]+)}}|:([A-Za-z_][A-Za-z0-9_]*)");
 
@@ -191,7 +191,7 @@ public final class OpenApiExporter {
         return rb;
     }
 
-    /** Infers a simple JSON schema from an example value. */
+    /// Infers a simple JSON schema from an example value.
     static ObjectNode schemaOf(JsonNode ex) {
         ObjectNode s = Json.MAPPER.createObjectNode();
         if (ex.isObject()) {
@@ -213,7 +213,7 @@ public final class OpenApiExporter {
         return s;
     }
 
-    /** Path of a request URL relative to the server, with {{var}} and :var turned into {var}. */
+    /// Path of a request URL relative to the server, with {{var}} and :var turned into {var}.
     static String toPath(String url, Set<String> pathParams) {
         String base = UrlUtil.base(url);
         if (base.startsWith("{{")) {

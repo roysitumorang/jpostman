@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/** Closable tabs, one {@link RequestPanel} per tab, with a dirty marker and a context menu. */
+/// Closable tabs, one [RequestPanel] per tab, with a dirty marker and a context menu.
 public class RequestTabs extends JTabbedPane {
     private final AppContext ctx;
     private final List<Boolean> dirty = new ArrayList<>();
@@ -66,7 +66,7 @@ public class RequestTabs extends JTabbedPane {
         return open(new RequestModel());
     }
 
-    /** Opens {@code model} in a new tab, or selects the tab already showing a request with its id. */
+    /// Opens `model` in a new tab, or selects the tab already showing a request with its id.
     public RequestPanel open(RequestModel model) {
         for (int i = 0; i < getTabCount(); i++) {
             if (panelAt(i).getModel().id.equals(model.id)) {
@@ -84,7 +84,7 @@ public class RequestTabs extends JTabbedPane {
         return panel;
     }
 
-    /** Factory hook so later features can use a richer panel. */
+    /// Factory hook so later features can use a richer panel.
     protected RequestPanel createPanel(RequestModel model) {
         return new RequestPanel(ctx, model);
     }

@@ -9,15 +9,13 @@ import id.sadia.jpostman.util.UrlUtil;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
-/** Adds static auth (Basic, Bearer, API key) to a resolved request. Digest is handled by the executor. */
+/// Adds static auth (Basic, Bearer, API key) to a resolved request. Digest is handled by the executor.
 public final class AuthApplier {
     private AuthApplier() {
     }
 
-    /**
-     * Sets {@code request.auth} to {@code effective} and adds the matching header or query param.
-     * An Authorization header the user typed takes precedence.
-     */
+    /// Sets `request.auth` to `effective` and adds the matching header or query param.
+    /// An Authorization header the user typed takes precedence.
     public static RequestModel apply(RequestModel request, AuthModel effective) {
         AuthModel a = effective == null ? new AuthModel(AuthType.NONE) : effective;
         request.auth = a;

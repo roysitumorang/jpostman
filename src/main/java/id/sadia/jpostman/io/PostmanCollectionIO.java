@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Reads and writes Postman Collection Format v2.0/v2.1 JSON. */
+/// Reads and writes Postman Collection Format v2.0/v2.1 JSON.
 public final class PostmanCollectionIO {
     public static final String SCHEMA_V21 = "https://schema.getpostman.com/json/collection/v2.1.0/collection.json";
 
@@ -90,7 +90,7 @@ public final class PostmanCollectionIO {
         return r;
     }
 
-    /** Reads one entry of an item's {@code response} array (a saved example). */
+    /// Reads one entry of an item's `response` array (a saved example).
     static ResponseExample readExample(JsonNode resp, RequestModel fallback) {
         ResponseExample ex = new ResponseExample();
         ex.status = resp.path("code").asInt(0);
@@ -268,7 +268,7 @@ public final class PostmanCollectionIO {
         return arr;
     }
 
-    /** One entry of an item's {@code response} array, in Postman's example format. */
+    /// One entry of an item's `response` array, in Postman's example format.
     static ObjectNode writeExample(ResponseExample ex, RequestModel fallback) {
         ObjectNode o = Json.MAPPER.createObjectNode();
         o.put("name", ex.name);

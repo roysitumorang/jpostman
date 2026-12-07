@@ -5,7 +5,7 @@ import id.sadia.jpostman.util.JsonFiles;
 
 import java.nio.file.Path;
 
-/** Loads and saves {@link Settings}. */
+/// Loads and saves [Settings].
 public class SettingsStore {
     private final Path file;
     private final Settings settings;

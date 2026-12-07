@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** HTTP Digest access authentication (RFC 7616), qop "auth" or legacy, MD5 or SHA-256, with -sess variants. */
+/// HTTP Digest access authentication (RFC 7616), qop "auth" or legacy, MD5 or SHA-256, with -sess variants.
 public final class DigestAuth {
     private static final Pattern PARAM = Pattern.compile("(\\w+)\\s*=\\s*(?:\"((?:[^\"\\\\]|\\\\.)*)\"|([^\\s,]+))");
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -20,7 +20,7 @@ public final class DigestAuth {
     private DigestAuth() {
     }
 
-    /** Parses a {@code WWW-Authenticate: Digest ...} header value, or returns null if it is not Digest. */
+    /// Parses a `WWW-Authenticate: Digest ...` header value, or returns null if it is not Digest.
     public static Map<String, String> parseChallenge(String header) {
         if (header == null) {
             return null;

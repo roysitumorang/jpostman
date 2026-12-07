@@ -3,12 +3,12 @@ package id.sadia.jpostman.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Request body in any of the supported forms. Only the part matching {@link #type} is sent. */
+/// Request body in any of the supported forms. Only the part matching [#type] is sent.
 public class BodyModel {
     public BodyType type = BodyType.NONE;
     public RawLanguage rawLanguage = RawLanguage.JSON;
     public String raw = "";
-    /** Multipart fields; rows with {@code file=true} hold a file path in {@code value}. */
+    /// Multipart fields; rows with `file=true` hold a file path in `value`.
     public List<KeyValue> formData = new ArrayList<>();
     public List<KeyValue> urlencoded = new ArrayList<>();
     public String binaryPath = "";

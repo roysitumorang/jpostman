@@ -1,6 +1,6 @@
 package id.sadia.jpostman.model;
 
-/** Look-and-feel choices. */
+/// Look-and-feel choices.
 public enum AppTheme {
     LIGHT("Light", false),
     DARK("Dark", true),
@@ -19,7 +19,7 @@ public enum AppTheme {
         return dark;
     }
 
-    /** The opposite brightness in the same family. */
+    /// The opposite brightness in the same family.
     public AppTheme toggled() {
         return switch (this) {
             case LIGHT -> DARK;

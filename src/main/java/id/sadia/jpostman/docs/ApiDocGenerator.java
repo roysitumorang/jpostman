@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Generates API reference documentation (HTML or Markdown) from a collection. */
+/// Generates API reference documentation (HTML or Markdown) from a collection.
 public final class ApiDocGenerator {
     private static final List<Extension> EXTENSIONS = List.of(TablesExtension.create());
     private static final Parser PARSER = Parser.builder().extensions(EXTENSIONS).build();
@@ -29,7 +29,7 @@ public final class ApiDocGenerator {
     private final CollectionNode collection;
     private final List<Section> sections = new ArrayList<>();
 
-    /** A request with its folder path and inherited auth, in document order. */
+    /// A request with its folder path and inherited auth, in document order.
     private record Section(String anchor, List<String> folders, CollectionNode node, AuthModel auth) {
     }
 
