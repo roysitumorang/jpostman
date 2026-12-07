@@ -3,6 +3,8 @@
 All notable changes to JPostman are listed here, grouped by release. Versions follow
 [semantic versioning](https://semver.org); see "Versioning" in the README.
 
+## [Unreleased]
+
 ## [0.1.0] - 2026-12-07
 
 First release.
@@ -64,4 +66,5 @@ First release.
   ([#17](https://github.com/roysitumorang/jpostman/pull/17)).
 - About shows the real build time instead of 1980-01-01 ([#23](https://github.com/roysitumorang/jpostman/pull/23)).
 
+[Unreleased]: https://github.com/roysitumorang/jpostman/compare/v0.1.0...dev
 [0.1.0]: https://github.com/roysitumorang/jpostman/releases/tag/v0.1.0
