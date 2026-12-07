@@ -8,6 +8,7 @@ import id.sadia.jpostman.model.AuthModel;
 import id.sadia.jpostman.model.AuthType;
 import id.sadia.jpostman.model.CollectionNode;
 import id.sadia.jpostman.model.RequestModel;
+import id.sadia.jpostman.model.ResponseExample;
 import id.sadia.jpostman.store.CollectionStore;
 
 import javax.swing.BorderFactory;
@@ -57,6 +58,10 @@ public class CollectionsPanel extends JPanel {
     private final JTree tree = new JTree(treeModel);
     private final Set<String> expanded = new HashSet<>();
     private CollectionNode dragged;
+
+    /** Tree entry for a saved response example under its request. */
+    private record ExampleRef(CollectionNode owner, ResponseExample example) {
+    }
 
     public CollectionsPanel(CollectionStore store, Consumer<RequestModel> opener) {
         super(new BorderLayout());
@@ -122,6 +127,11 @@ public class CollectionsPanel extends JPanel {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
+                    ExampleRef ex = exampleAt(e);
+                    if (ex != null) {
+                        openExample(ex);
+                        return;
+                    }
                     CollectionNode n = nodeAt(e);
                     if (n != null && n.request != null) {
                         opener.accept(n.request.copy());
@@ -144,6 +154,7 @@ public class CollectionsPanel extends JPanel {
         add(new JScrollPane(tree), BorderLayout.CENTER);
         store.collections().forEach(c -> expanded.add(c.id));
         store.onChange(this::reload);
+        store.onExampleAdded(n -> expanded.add(n.id));
         reload();
     }
 
@@ -161,8 +172,49 @@ public class CollectionsPanel extends JPanel {
         return nodeOf(path);
     }
 
+    private ExampleRef exampleAt(MouseEvent e) {
+        TreePath path = tree.getPathForLocation(e.getX(), e.getY());
+        if (path == null) {
+            return null;
+        }
+        Object o = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+        if (o instanceof ExampleRef ref) {
+            tree.setSelectionPath(path);
+            return ref;
+        }
+        return null;
+    }
+
+    private void openExample(ExampleRef ref) {
+        new ExampleDialog(SwingUtilities.getWindowAncestor(this), ref.owner().name, ref.example(), opener).setVisible(true);
+    }
+
+    private void examplePopup(MouseEvent e, ExampleRef ref) {
+        JPopupMenu menu = new JPopupMenu();
+        menu.add(item("Open", () -> openExample(ref)));
+        menu.add(item("Rename…", () -> {
+            String name = ask("Rename example", "Name", ref.example().name);
+            if (name != null) {
+                store.renameExample(ref.example(), name);
+            }
+        }));
+        menu.addSeparator();
+        menu.add(item("Delete", () -> {
+            if (JOptionPane.showConfirmDialog(this, "Delete example \"" + ref.example().name + "\"?", "Delete example",
+                    JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
+                store.deleteExample(ref.owner(), ref.example());
+            }
+        }));
+        menu.show(tree, e.getX(), e.getY());
+    }
+
     private void popup(MouseEvent e) {
         if (!e.isPopupTrigger()) {
+            return;
+        }
+        ExampleRef ref = exampleAt(e);
+        if (ref != null) {
+            examplePopup(e, ref);
             return;
         }
         CollectionNode n = nodeAt(e);
@@ -335,6 +387,11 @@ public class CollectionsPanel extends JPanel {
         }
         boolean matches = q.isEmpty() || n.name.toLowerCase(Locale.ROOT).contains(q)
                 || (n.request != null && n.request.url.toLowerCase(Locale.ROOT).contains(q));
+        for (ResponseExample ex : n.examples) {
+            if (matches || ex.name.toLowerCase(Locale.ROOT).contains(q)) {
+                t.add(new DefaultMutableTreeNode(new ExampleRef(n, ex), false));
+            }
+        }
         return matches || t.getChildCount() > 0 ? t : null;
     }
 
@@ -342,8 +399,11 @@ public class CollectionsPanel extends JPanel {
         Enumeration<?> e = node.children();
         while (e.hasMoreElements()) {
             DefaultMutableTreeNode child = (DefaultMutableTreeNode) e.nextElement();
-            CollectionNode n = (CollectionNode) child.getUserObject();
-            if (n.isContainer() && (all || expanded.contains(n.id))) {
+            if (!(child.getUserObject() instanceof CollectionNode n)) {
+                continue;
+            }
+            // Containers follow the filter; a request (whose children are examples) only when the user opened it.
+            if ((n.isContainer() && all) || expanded.contains(n.id)) {
                 tree.expandPath(new TreePath(child.getPath()));
             }
             restoreExpansion(child, all);
@@ -399,12 +459,18 @@ public class CollectionsPanel extends JPanel {
                                                       boolean leaf, int row, boolean hasFocus) {
             super.getTreeCellRendererComponent(tree, value, sel, expanded, leaf, row, hasFocus);
             Object o = ((DefaultMutableTreeNode) value).getUserObject();
-            if (o instanceof CollectionNode n) {
+            if (o instanceof ExampleRef ref) {
+                setIcon(null);
+                setText("<html><font color='#8a8a8a'>Example</font>&nbsp; "
+                        + ref.example().name.replace("&", "&amp;").replace("<", "&lt;") + "</html>");
+                setToolTipText("Saved response. Double-click to open.");
+            } else if (o instanceof CollectionNode n) {
                 String name = n.name.replace("&", "&amp;").replace("<", "&lt;");
                 if (n.kind == CollectionNode.Kind.REQUEST) {
                     setIcon(null);
                     setText("<html>" + MethodStyle.badge(n.request.method) + "&nbsp; " + name + "</html>");
-                    setToolTipText(n.request.url);
+                    setToolTipText(n.examples.isEmpty() ? n.request.url
+                            : n.request.url + " (" + n.examples.size() + (n.examples.size() == 1 ? " example)" : " examples)"));
                 } else {
                     setText(n.kind == CollectionNode.Kind.COLLECTION ? "<html><b>" + name + "</b></html>" : name);
                     setIcon(expanded ? getOpenIcon() : getClosedIcon());

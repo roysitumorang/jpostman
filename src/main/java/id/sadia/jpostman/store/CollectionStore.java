@@ -3,6 +3,7 @@ package id.sadia.jpostman.store;
 import com.fasterxml.jackson.core.type.TypeReference;
 import id.sadia.jpostman.model.CollectionNode;
 import id.sadia.jpostman.model.RequestModel;
+import id.sadia.jpostman.model.ResponseExample;
 import id.sadia.jpostman.util.JsonFiles;
 
 import java.nio.file.Path;
@@ -16,6 +17,7 @@ public class CollectionStore {
     private final Path file;
     private final List<CollectionNode> collections;
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+    private final List<java.util.function.Consumer<CollectionNode>> exampleListeners = new CopyOnWriteArrayList<>();
 
     public CollectionStore(Path file) {
         this.file = file;
@@ -194,6 +196,28 @@ public class CollectionStore {
         node.get().description = request.description;
         changed();
         return true;
+    }
+
+    /** Saves {@code example} under the saved request {@code node}. */
+    public void addExample(CollectionNode node, ResponseExample example) {
+        node.examples.add(example);
+        exampleListeners.forEach(l -> l.accept(node));
+        changed();
+    }
+
+    public void renameExample(ResponseExample example, String name) {
+        example.name = name;
+        changed();
+    }
+
+    public void deleteExample(CollectionNode node, ResponseExample example) {
+        node.examples.remove(example);
+        changed();
+    }
+
+    /** Called with the request node each time an example is added, before the change listeners. */
+    public void onExampleAdded(java.util.function.Consumer<CollectionNode> listener) {
+        exampleListeners.add(listener);
     }
 
     public void onChange(Runnable r) {
