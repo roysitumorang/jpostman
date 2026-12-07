@@ -19,7 +19,7 @@ public final class App {
         SwingUtilities.invokeLater(() -> {
             AppContext ctx = new AppContext();
             Settings s = ctx.settings().get();
-            ThemeManager.install(s.theme == null ? AppTheme.LIGHT : s.theme, s.editorFontSize);
+            ThemeManager.install(s.theme == null ? AppTheme.LIGHT : s.theme);
             new MainFrame(ctx).setVisible(true);
         });
     }

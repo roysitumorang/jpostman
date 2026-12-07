@@ -14,6 +14,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.GraphicsEnvironment;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
@@ -24,7 +25,6 @@ import java.util.WeakHashMap;
 public final class ThemeManager {
     private static final Set<CodeEditor> EDITORS = Collections.newSetFromMap(new WeakHashMap<>());
     private static AppTheme current = AppTheme.LIGHT;
-    private static int fontSize = 13;
 
     private ThemeManager() {
     }
@@ -34,9 +34,8 @@ public final class ThemeManager {
     }
 
     /** Sets up the look and feel before any window exists. */
-    public static void install(AppTheme theme, int editorFontSize) {
+    public static void install(AppTheme theme) {
         current = theme;
-        fontSize = editorFontSize;
         setupLaf(theme);
     }
 
@@ -84,12 +83,43 @@ public final class ThemeManager {
         if (line != null) {
             area.setCurrentLineHighlightColor(line);
         }
-        area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, fontSize));
+        // Match the size of the surrounding labels (already scaled by FlatLaf for HiDPI and
+        // the system font size), so the editors are as readable as the rest of the window.
+        int fontSize = uiFontSize();
+        area.setFont(new Font(monoFamily(), Font.PLAIN, fontSize));
         RTextScrollPane scroll = (RTextScrollPane) SwingUtilities.getAncestorOfClass(RTextScrollPane.class, area);
         if (scroll != null && bg != null) {
             scroll.getGutter().setBackground(bg);
-            scroll.getGutter().setLineNumberFont(new Font(Font.MONOSPACED, Font.PLAIN, fontSize - 1));
+            scroll.getGutter().setLineNumberFont(new Font(monoFamily(), Font.PLAIN, fontSize - 1));
         }
+    }
+
+    /** Readable monospace fonts, best first. Java's own "Monospaced" is thin Courier New on Windows. */
+    private static final String[] MONO_FONTS = {
+        "JetBrains Mono", "Cascadia Mono", "Consolas", "SF Mono", "Menlo", "DejaVu Sans Mono",
+        "Ubuntu Mono", "Liberation Mono", "Noto Sans Mono"
+    };
+    private static String monoFamily;
+
+    /** The first installed font from {@link #MONO_FONTS}, or Java's logical monospaced font. */
+    static String monoFamily() {
+        if (monoFamily == null) {
+            Set<String> installed = Set.of(GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames());
+            monoFamily = Font.MONOSPACED;
+            for (String f : MONO_FONTS) {
+                if (installed.contains(f)) {
+                    monoFamily = f;
+                    break;
+                }
+            }
+        }
+        return monoFamily;
+    }
+
+    /** Point size of the look and feel's label font, the size used for text across the UI. */
+    static int uiFontSize() {
+        Font label = UIManager.getFont("Label.font");
+        return label != null ? label.getSize() : 13;
     }
 
     private static Color mix(Color a, Color b, double t) {
