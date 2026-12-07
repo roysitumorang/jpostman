@@ -1,0 +1,38 @@
+package id.sadia.jpostman;
+
+import id.sadia.jpostman.http.HttpExecutor;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Application-wide services shared by all windows and panels. */
+public class AppContext {
+    private final Path dataDir;
+    private final HttpExecutor executor = new HttpExecutor();
+
+    public AppContext() {
+        this(defaultDataDir());
+    }
+
+    public AppContext(Path dataDir) {
+        this.dataDir = dataDir;
+        try {
+            Files.createDirectories(dataDir);
+        } catch (Exception e) {
+            System.err.println("Cannot create data directory " + dataDir + ": " + e.getMessage());
+        }
+    }
+
+    private static Path defaultDataDir() {
+        String override = System.getProperty("jpostman.home");
+        return override != null ? Path.of(override) : Path.of(System.getProperty("user.home"), ".jpostman");
+    }
+
+    public Path dataDir() {
+        return dataDir;
+    }
+
+    public HttpExecutor executor() {
+        return executor;
+    }
+}

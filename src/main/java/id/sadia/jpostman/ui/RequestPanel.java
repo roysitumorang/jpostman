@@ -1,0 +1,234 @@
+package id.sadia.jpostman.ui;
+
+import id.sadia.jpostman.AppContext;
+import id.sadia.jpostman.http.HttpExecutor;
+import id.sadia.jpostman.model.HttpMethod;
+import id.sadia.jpostman.model.KeyValue;
+import id.sadia.jpostman.model.RequestModel;
+import id.sadia.jpostman.model.ResponseModel;
+import id.sadia.jpostman.util.UrlUtil;
+
+import javax.swing.AbstractAction;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JPanel;
+import javax.swing.JSplitPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextField;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import java.awt.BorderLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Editor for one request (method, URL, params, headers, body) plus its response. */
+public class RequestPanel extends JPanel {
+    private final AppContext ctx;
+    private RequestModel model;
+
+    private final JComboBox<HttpMethod> methodBox = new JComboBox<>(HttpMethod.values());
+    private final JTextField urlField = new JTextField();
+    private final JButton sendButton = new JButton("Send");
+    private final JTabbedPane requestTabs = new JTabbedPane();
+    private final KeyValueTable paramsTable = new KeyValueTable("Key", "Value");
+    private final KeyValueTable headersTable = new KeyValueTable("Header", "Value");
+    private final CodeEditor bodyEditor = new CodeEditor(CodeEditor.JSON, true);
+    private final ResponseView responseView = new ResponseView();
+    private final List<Runnable> changeListeners = new ArrayList<>();
+
+    private HttpExecutor.Call inFlight;
+    private boolean syncing;
+
+    public RequestPanel(AppContext ctx, RequestModel model) {
+        super(new BorderLayout());
+        this.ctx = ctx;
+        this.model = model;
+
+        urlField.putClientProperty("JTextField.placeholderText", "Enter a URL, e.g. https://httpbin.org/get");
+        sendButton.putClientProperty("JButton.buttonType", "default");
+        sendButton.addActionListener(e -> sendOrCancel());
+        urlField.addActionListener(e -> sendOrCancel());
+
+        JPanel bar = new JPanel(new BorderLayout(6, 0));
+        bar.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        bar.add(methodBox, BorderLayout.WEST);
+        bar.add(urlField, BorderLayout.CENTER);
+        bar.add(sendButton, BorderLayout.EAST);
+
+        requestTabs.addTab("Params", paramsTable);
+        requestTabs.addTab("Headers", headersTable);
+        requestTabs.addTab("Body", bodyEditor);
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.add(bar, BorderLayout.NORTH);
+        top.add(requestTabs, BorderLayout.CENTER);
+
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, top, responseView);
+        split.setResizeWeight(0.45);
+        split.setBorder(null);
+        add(split, BorderLayout.CENTER);
+
+        wireSync();
+        registerShortcuts();
+        load(model);
+    }
+
+    private void wireSync() {
+        urlField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                urlEdited();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                urlEdited();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                urlEdited();
+            }
+        });
+        paramsTable.onChange(this::paramsEdited);
+        headersTable.onChange(this::fireChanged);
+        bodyEditor.onChange(this::fireChanged);
+        methodBox.addActionListener(e -> fireChanged());
+    }
+
+    private void registerShortcuts() {
+        KeyStroke ctrlEnter = KeyStroke.getKeyStroke(KeyEvent.VK_ENTER,
+                java.awt.Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx());
+        getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(ctrlEnter, "send");
+        getActionMap().put("send", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                sendOrCancel();
+            }
+        });
+    }
+
+    /** URL changed: rebuild the params table, keeping disabled rows. */
+    private void urlEdited() {
+        if (syncing) {
+            return;
+        }
+        syncing = true;
+        try {
+            List<KeyValue> rows = UrlUtil.parseQuery(urlField.getText());
+            for (KeyValue kv : paramsTable.getRows()) {
+                if (!kv.enabled) {
+                    rows.add(kv);
+                }
+            }
+            paramsTable.setRows(rows);
+        } finally {
+            syncing = false;
+        }
+        fireChanged();
+    }
+
+    /** Params changed: rebuild the query part of the URL. */
+    private void paramsEdited() {
+        if (syncing) {
+            return;
+        }
+        syncing = true;
+        try {
+            urlField.setText(UrlUtil.withQuery(urlField.getText(), paramsTable.getRows()));
+        } finally {
+            syncing = false;
+        }
+        fireChanged();
+    }
+
+    public void onChange(Runnable r) {
+        changeListeners.add(r);
+    }
+
+    protected void fireChanged() {
+        if (!syncing) {
+            changeListeners.forEach(Runnable::run);
+        }
+    }
+
+    public void load(RequestModel m) {
+        this.model = m;
+        syncing = true;
+        try {
+            methodBox.setSelectedItem(m.method);
+            urlField.setText(m.url);
+            paramsTable.setRows(m.params.isEmpty() ? UrlUtil.parseQuery(m.url) : m.params);
+            headersTable.setRows(m.headers);
+            bodyEditor.setText(m.body);
+        } finally {
+            syncing = false;
+        }
+    }
+
+    /** Writes the editor state into the model and returns it. */
+    public RequestModel getModel() {
+        commit();
+        return model;
+    }
+
+    protected void commit() {
+        paramsTable.stopEditing();
+        headersTable.stopEditing();
+        model.method = (HttpMethod) methodBox.getSelectedItem();
+        model.url = urlField.getText().trim();
+        model.params = paramsTable.getRows();
+        model.headers = headersTable.getRows();
+        model.body = bodyEditor.getText();
+    }
+
+    public void sendOrCancel() {
+        if (inFlight != null) {
+            inFlight.cancel();
+            return;
+        }
+        commit();
+        if (model.url.isBlank()) {
+            urlField.requestFocusInWindow();
+            return;
+        }
+        RequestModel prepared = prepare(model.copy());
+        responseView.showLoading();
+        sendButton.setText("Cancel");
+        inFlight = ctx.executor().send(prepared);
+        inFlight.result().whenComplete((resp, ex) -> SwingUtilities.invokeLater(() -> {
+            inFlight = null;
+            sendButton.setText("Send");
+            ResponseModel r = resp;
+            if (r == null) {
+                r = new ResponseModel();
+                r.error = ex == null ? "Unknown error" : "Request cancelled";
+            }
+            responseView.show(r);
+            onResponse(prepared, r);
+        }));
+    }
+
+    /** Hook for turning the edited request into the request that is actually sent. */
+    protected RequestModel prepare(RequestModel request) {
+        return request;
+    }
+
+    /** Hook called on the EDT after a response (or error) arrives. */
+    protected void onResponse(RequestModel sent, ResponseModel response) {
+    }
+
+    protected AppContext ctx() {
+        return ctx;
+    }
+
+    protected JTabbedPane requestTabs() {
+        return requestTabs;
+    }
+}
