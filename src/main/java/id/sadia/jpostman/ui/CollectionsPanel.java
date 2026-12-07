@@ -189,6 +189,9 @@ public class CollectionsPanel extends JPanel {
             }
         }));
         menu.add(item("Edit description…", () -> editDescription(n)));
+        if (n.kind == CollectionNode.Kind.COLLECTION) {
+            menu.add(item("Edit variables…", () -> editVariables(n)));
+        }
         menu.add(item("Duplicate", () -> store.duplicate(n)));
         menu.addSeparator();
         menu.add(item("Delete", () -> {
@@ -214,6 +217,18 @@ public class CollectionsPanel extends JPanel {
         if (JOptionPane.showConfirmDialog(this, sp, "Description (Markdown) of " + n.name,
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
             store.setDescription(n, area.getText());
+        }
+    }
+
+    private void editVariables(CollectionNode n) {
+        KeyValueTable table = new KeyValueTable("Variable", "Value");
+        table.setRows(n.variables);
+        table.setPreferredSize(new Dimension(560, 300));
+        if (JOptionPane.showConfirmDialog(this, table, "Variables of " + n.name,
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
+            table.stopEditing();
+            n.variables = table.getRows();
+            store.changed();
         }
     }
 

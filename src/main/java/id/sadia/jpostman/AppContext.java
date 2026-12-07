@@ -1,11 +1,16 @@
 package id.sadia.jpostman;
 
 import id.sadia.jpostman.http.HttpExecutor;
+import id.sadia.jpostman.model.CollectionNode;
+import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.store.CollectionStore;
+import id.sadia.jpostman.store.EnvironmentStore;
 import id.sadia.jpostman.store.HistoryStore;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /** Application-wide services shared by all windows and panels. */
 public class AppContext {
@@ -13,6 +18,7 @@ public class AppContext {
     private final HttpExecutor executor = new HttpExecutor();
     private final HistoryStore history;
     private final CollectionStore collections;
+    private final EnvironmentStore environments;
 
     public AppContext() {
         this(defaultDataDir());
@@ -27,6 +33,7 @@ public class AppContext {
         }
         this.history = new HistoryStore(dataDir.resolve("history.json"));
         this.collections = new CollectionStore(dataDir.resolve("collections.json"));
+        this.environments = new EnvironmentStore(dataDir.resolve("environments.json"));
     }
 
     private static Path defaultDataDir() {
@@ -48,5 +55,23 @@ public class AppContext {
 
     public CollectionStore collections() {
         return collections;
+    }
+
+    public EnvironmentStore environments() {
+        return environments;
+    }
+
+    /**
+     * Variables visible to {@code request}: globals, then its collection's variables, then the
+     * active environment (later scopes override earlier ones).
+     */
+    public Map<String, String> variablesFor(RequestModel request) {
+        Map<String, String> vars = new LinkedHashMap<>(EnvironmentStore.toMap(environments.globals()));
+        collections.findRequest(request.id)
+                .map(collections::collectionOf)
+                .map((CollectionNode c) -> c.variables)
+                .ifPresent(v -> vars.putAll(EnvironmentStore.toMap(v)));
+        environments.active().ifPresent(e -> vars.putAll(EnvironmentStore.toMap(e.variables)));
+        return vars;
     }
 }

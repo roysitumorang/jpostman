@@ -1,11 +1,16 @@
 package id.sadia.jpostman.ui;
 
 import id.sadia.jpostman.AppContext;
+import id.sadia.jpostman.model.Environment;
 import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.model.TabsState;
 import id.sadia.jpostman.util.JsonFiles;
 
+import javax.swing.Box;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -25,6 +30,8 @@ public class MainFrame extends JFrame {
     protected final AppContext ctx;
     protected final RequestTabs tabs;
     protected final JTabbedPane sidebar = new JTabbedPane();
+    private final JComboBox<Object> envBox = new JComboBox<>();
+    private boolean envReloading;
 
     public MainFrame(AppContext ctx) {
         super("jpostman");
@@ -78,6 +85,18 @@ public class MainFrame extends JFrame {
         tabs.markDirty(panel, false);
     }
 
+    private void reloadEnvironments() {
+        envReloading = true;
+        try {
+            envBox.removeAllItems();
+            envBox.addItem("No environment");
+            ctx.environments().environments().forEach(envBox::addItem);
+            envBox.setSelectedItem(ctx.environments().active().map(Object.class::cast).orElse("No environment"));
+        } finally {
+            envReloading = false;
+        }
+    }
+
     protected JMenuBar buildMenuBar() {
         int mod = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
         JMenuBar bar = new JMenuBar();
@@ -99,6 +118,27 @@ public class MainFrame extends JFrame {
         file.addSeparator();
         file.add(exit);
         bar.add(file);
+
+        bar.add(Box.createHorizontalGlue());
+        JLabel envLabel = new JLabel("Environment ");
+        envLabel.setEnabled(false);
+        bar.add(envLabel);
+        envBox.setMaximumSize(new Dimension(220, 28));
+        envBox.setPreferredSize(new Dimension(200, 26));
+        envBox.addActionListener(e -> {
+            if (!envReloading) {
+                Object sel = envBox.getSelectedItem();
+                ctx.environments().setActive(sel instanceof Environment env ? env : null);
+            }
+        });
+        bar.add(envBox);
+        JButton manage = new JButton("Manage");
+        manage.putClientProperty("JButton.buttonType", "toolBarButton");
+        manage.setToolTipText("Edit environments and globals");
+        manage.addActionListener(e -> new EnvironmentsDialog(this, ctx.environments()).setVisible(true));
+        bar.add(manage);
+        ctx.environments().onChange(this::reloadEnvironments);
+        reloadEnvironments();
         return bar;
     }
 }

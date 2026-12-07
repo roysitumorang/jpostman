@@ -14,6 +14,8 @@ public class CollectionNode {
     public String description = "";
     /** Children of a collection or folder. */
     public List<CollectionNode> children = new ArrayList<>();
+    /** Collection variables (only used on {@link Kind#COLLECTION} nodes). */
+    public List<KeyValue> variables = new ArrayList<>();
     /** Set only for {@link Kind#REQUEST}. */
     public RequestModel request;
 
@@ -50,6 +52,7 @@ public class CollectionNode {
         n.kind = kind;
         n.name = name;
         n.description = description;
+        n.variables = KeyValue.copyAll(variables);
         if (request != null) {
             n.request = request.duplicate();
             n.id = n.request.id;

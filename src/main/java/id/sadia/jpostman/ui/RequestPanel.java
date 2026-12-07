@@ -7,6 +7,7 @@ import id.sadia.jpostman.model.KeyValue;
 import id.sadia.jpostman.model.RequestModel;
 import id.sadia.jpostman.model.ResponseModel;
 import id.sadia.jpostman.util.UrlUtil;
+import id.sadia.jpostman.util.Variables;
 
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
@@ -26,6 +27,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /** Editor for one request (method, URL, params, headers, body) plus its response. */
 public class RequestPanel extends JPanel {
@@ -33,7 +36,12 @@ public class RequestPanel extends JPanel {
     private RequestModel model;
 
     private final JComboBox<HttpMethod> methodBox = new JComboBox<>(HttpMethod.values());
-    private final JTextField urlField = new JTextField();
+    private final JTextField urlField = new JTextField() {
+        @Override
+        public String getToolTipText(java.awt.event.MouseEvent event) {
+            return resolvedUrlTip();
+        }
+    };
     private final JButton sendButton = new JButton("Send");
     private final JTabbedPane requestTabs = new JTabbedPane();
     private final KeyValueTable paramsTable = new KeyValueTable("Key", "Value");
@@ -51,6 +59,7 @@ public class RequestPanel extends JPanel {
         this.model = model;
 
         urlField.putClientProperty("JTextField.placeholderText", "Enter a URL, e.g. https://httpbin.org/get");
+        urlField.setToolTipText("");
         sendButton.putClientProperty("JButton.buttonType", "default");
         sendButton.addActionListener(e -> sendOrCancel());
         urlField.addActionListener(e -> sendOrCancel());
@@ -232,9 +241,28 @@ public class RequestPanel extends JPanel {
         }));
     }
 
-    /** Hook for turning the edited request into the request that is actually sent. */
+    /** Turns the edited request into the request that is actually sent: resolves {{variables}}. */
     protected RequestModel prepare(RequestModel request) {
-        return request;
+        return Variables.resolveRequest(request, ctx.variablesFor(request));
+    }
+
+    private String resolvedUrlTip() {
+        String url = urlField.getText();
+        if (!url.contains("{{")) {
+            return null;
+        }
+        Map<String, String> vars = ctx.variablesFor(model);
+        String resolved = Variables.resolve(url, vars);
+        Set<String> missing = Variables.unresolved(url, vars);
+        String tip = "<html>" + escape(resolved);
+        if (!missing.isEmpty()) {
+            tip += "<br><font color='#D64545'>Undefined: " + escape(String.join(", ", missing)) + "</font>";
+        }
+        return tip + "</html>";
+    }
+
+    private static String escape(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;");
     }
 
     /** Called on the EDT after a response (or error) arrives. */

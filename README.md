@@ -28,3 +28,6 @@ Requires JDK 21 or newer. App data is stored in `~/.jpostman` (override with `-D
   to reopen one in a new tab.
 - Collections: organize saved requests in collections and nested folders (drag and drop to move),
   with descriptions. `Ctrl+S` saves the current tab to its collection or asks where to put it.
+- Environments and globals: `{{name}}` variables in URL, params, headers and body. Scopes are
+  globals < collection variables < active environment. Dynamic variables: `{{$guid}}`,
+  `{{$timestamp}}`, `{{$isoTimestamp}}`, `{{$randomInt}}`. Hover the URL to see it resolved.
