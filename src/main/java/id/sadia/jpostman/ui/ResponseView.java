@@ -61,6 +61,9 @@ public class ResponseView extends JPanel {
     private final DefaultTableModel headersModel = readOnlyModel("Name", "Value");
     private final DefaultTableModel cookiesModel = readOnlyModel("Name", "Value", "Domain", "Path", "Expires", "HttpOnly", "Secure");
 
+    private final JToggleButton wrapBtn = new JToggleButton("Wrap lines", true);
+    /** Wrapping a very large body makes scrolling slow, so it starts unwrapped above this size. */
+    private static final int AUTO_WRAP_LIMIT = 2 * 1024 * 1024;
     private final JButton saveExample = new JButton("Save response");
     private Runnable saveExampleAction;
     private ResponseModel current;
@@ -95,6 +98,10 @@ public class ResponseView extends JPanel {
             modeBar.add(b);
             b.addActionListener(e -> showBodyMode());
         }
+        wrapBtn.setToolTipText("Wrap long lines to fit the width");
+        wrapBtn.addActionListener(e -> applyWrap());
+        modeBar.add(Box.createHorizontalStrut(8));
+        modeBar.add(wrapBtn);
         modeBar.add(Box.createHorizontalGlue());
         JButton copy = new JButton("Copy");
         copy.addActionListener(e -> copyBody());
@@ -201,6 +208,10 @@ public class ResponseView extends JPanel {
 
         String text = r.bodyText();
         String ct = r.contentType();
+        if (text.length() > AUTO_WRAP_LIMIT) {
+            wrapBtn.setSelected(false);
+        }
+        applyWrap();
         raw.setText(text);
         if (ct.contains("json") || Json.isJson(text)) {
             pretty.setSyntax(CodeEditor.JSON);
@@ -249,6 +260,11 @@ public class ResponseView extends JPanel {
         tabs.setTitleAt(1, "Headers (" + headersModel.getRowCount() + ")");
         tabs.setTitleAt(2, "Cookies (" + cookiesModel.getRowCount() + ")");
         outer.show(outerPanel, RESULT);
+    }
+
+    private void applyWrap() {
+        pretty.setLineWrap(wrapBtn.isSelected());
+        raw.setLineWrap(wrapBtn.isSelected());
     }
 
     private void showBodyMode() {

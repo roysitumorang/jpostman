@@ -47,6 +47,12 @@ public class CodeEditor extends JPanel {
         area.discardAllEdits();
     }
 
+    /** Wraps long lines at word boundaries to fit the width instead of scrolling sideways. */
+    public void setLineWrap(boolean wrap) {
+        area.setLineWrap(wrap);
+        area.setWrapStyleWord(wrap);
+    }
+
     public void setSyntax(String syntax) {
         area.setSyntaxEditingStyle(syntax);
     }
