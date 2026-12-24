@@ -203,6 +203,9 @@ public class MainFrame extends JFrame {
         JMenuItem closeTab = new JMenuItem("Close tab");
         closeTab.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, mod));
         closeTab.addActionListener(_ -> tabs.closeCurrent());
+        JMenuItem closeAllTabs = new JMenuItem("Close all tabs");
+        closeAllTabs.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, mod | InputEvent.SHIFT_DOWN_MASK));
+        closeAllTabs.addActionListener(_ -> tabs.closeAll());
         JMenuItem importFile = new JMenuItem("Import…");
         importFile.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, mod));
         importFile.addActionListener(_ -> importFile());
@@ -214,6 +217,7 @@ public class MainFrame extends JFrame {
         exit.addActionListener(_ -> dispose());
         file.add(newTab);
         file.add(closeTab);
+        file.add(closeAllTabs);
         file.addSeparator();
         file.add(importFile);
         file.add(importCurl);

@@ -42,8 +42,8 @@ Requires JDK 25 or newer. App data is stored in `~/.jpostman` (override with `-D
 - Response viewer: colored status, time and size; body as Pretty (JSON/XML formatted), Raw or
   Preview (HTML and images); headers and cookies tables; copy or save the body. Cookies are kept
   for the session and sent on later requests.
-- Tabs: open many requests at once (`Ctrl+T` new, `Ctrl+W` close, middle-click to close),
-  rename/duplicate/close others from the tab menu. Open tabs are restored on the next start.
+- Tabs: open many requests at once (`Ctrl+T` new, `Ctrl+W` close, `Ctrl+Shift+W` close all, middle-click
+  to close), rename/duplicate/close others/close all from the tab menu. Open tabs are restored on the next start.
 - History: every sent request is listed in the sidebar by day (up to 500, filterable). Double-click
   to reopen one in a new tab.
 - Collections: organize saved requests in collections and nested folders (drag and drop to move),
