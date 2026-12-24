@@ -147,6 +147,26 @@ public class RequestTabs extends JTabbedPane {
         }
     }
 
+    /// Closes every tab and leaves one empty tab. Asks first when any tab has unsaved changes.
+    public void closeAll() {
+        long unsaved = dirty.stream().filter(d -> d).count();
+        if (unsaved > 0 && !confirmDiscard(unsaved)) {
+            return;
+        }
+        removeAll();
+        dirty.clear();
+        newTab();
+    }
+
+    /// Asks whether to drop the unsaved changes in `unsaved` tabs.
+    protected boolean confirmDiscard(long unsaved) {
+        String message = (unsaved == 1 ? "1 tab has" : unsaved + " tabs have")
+                + " unsaved changes. Close all tabs anyway?";
+        Object[] options = {"Close all", "Cancel"};
+        return JOptionPane.showOptionDialog(this, message, "Close all tabs", JOptionPane.DEFAULT_OPTION,
+                JOptionPane.WARNING_MESSAGE, null, options, options[1]) == 0;
+    }
+
     private void maybeMenu(MouseEvent e) {
         if (!e.isPopupTrigger()) {
             return;
@@ -163,6 +183,7 @@ public class RequestTabs extends JTabbedPane {
         menu.addSeparator();
         menu.add(item("Close", () -> closeTab(i)));
         menu.add(item("Close others", () -> closeOthers(i)));
+        menu.add(item("Close all", this::closeAll));
         menu.show(this, e.getX(), e.getY());
     }
 

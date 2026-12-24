@@ -5,6 +5,10 @@ All notable changes to JPostman are listed here, grouped by release. Versions fo
 
 ## [Unreleased]
 
+### Added
+
+- Close all tabs, from the File menu (`Ctrl+Shift+W`) or the tab menu.
+
 ## [0.1.0] - 2026-12-07
 
 First release.
